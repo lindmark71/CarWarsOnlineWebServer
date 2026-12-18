@@ -1,0 +1,14 @@
+# Secrets: each server makes or keeps its own
+secret_key.txt
+credentials.json
+
+# Live data: copied by hand, never through git
+carwars.db
+games/
+previews/
+
+# Local only
+__pycache__/
+pdfs/
+run_once/
+*_diff.txt

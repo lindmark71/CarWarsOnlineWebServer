@@ -8,7 +8,7 @@ from datetime import datetime
 import inflect
 from num2words import num2words
 
-GAME_FOLDER = './games'
+GAME_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'games')
 TC_BONUS_BY_TYPE = {
     "Targeting Computer": 1,
     "Hi-Res Computer": 2,

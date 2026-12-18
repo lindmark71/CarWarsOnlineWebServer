@@ -148,7 +148,39 @@ class MapRenderer:
 
     # ── Map Output ────────────────────────────────────────────────────────────
 
+    # ── Drawing order: the map, then what lies beneath the cars, the cars, the maneuver ghost, then what hangs above them ──
+    LAYER_MAP, LAYER_BENEATH, LAYER_CARS, LAYER_GHOST, LAYER_ABOVE = 0, 1, 2, 3, 4
+
+    def _dropped_z_layers(self) -> dict:
+        """{image name: z_layer} from the dropped_images table (-1 beneath the cars, 1 above). Read once per render."""
+        db_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'carwars.db')
+        try:
+            conn = sqlite3.connect(db_path)
+            try:
+                return {n: int(z) for n, z in conn.execute('SELECT name, z_layer FROM dropped_images')}
+            finally:
+                conn.close()
+        except Exception as e:                                  # no z_layer column yet: run migrate_add_dropped_image_z.py
+            print(f'Could not read dropped image layers: {e}')
+            return {}
+
+    def _layer_of(self, entry: dict, z_layers: dict) -> int:
+        if entry.get('CarPosition') == 'CarPosition' or entry.get('Pedestrian') == 'Pedestrian':
+            return self.LAYER_CARS
+        if entry.get('ProposedCarPosition') == 'ProposedCarPosition':
+            return self.LAYER_GHOST
+        if entry.get('DroppedWeaponAsset') == 'DroppedWeaponAsset':
+            image = entry.get('name', 'mines')
+        elif entry.get('Obstacle') == 'Obstacle' or entry.get('Debris') == 'Debris':
+            image = self.DEBRIS_IMAGES['Obstacle' if entry.get('Obstacle') == 'Obstacle' else 'Debris']
+        else:
+            return self.LAYER_MAP                               # map_size, walls, floor paint, starting positions...
+        return self.LAYER_ABOVE if z_layers.get(image, -1) > 0 else self.LAYER_BENEATH
+
     def output_map(self, input_list: list):
+        if input_list:                                          # draw layer by layer; within a layer, in file order
+            z_layers = self._dropped_z_layers()
+            input_list = sorted(input_list, key=lambda e: self._layer_of(e, z_layers) if isinstance(e, dict) else self.LAYER_MAP)
         if not input_list:
             self.var_map_x_qty = 1
             self.var_map_y_qty = 1
@@ -157,7 +189,7 @@ class MapRenderer:
 
         object_list = ['Rect', 'Circle', 'Polygon', 'Text', 'FloorPaint',
                        'StartingPosition', 'Arc', 'Ramp', 'RaisedPlatform', 
-                       'CarPosition', 'ProposedCarPosition', 'DroppedWeaponAsset']
+                       'CarPosition', 'ProposedCarPosition', 'DroppedWeaponAsset', 'Debris', 'Obstacle', 'Pedestrian']
 
         for entry in input_list:
             object_found        = False
@@ -263,8 +295,13 @@ class MapRenderer:
                         local_starting_x=local_starting_x,
                         local_starting_y=local_starting_y,
                         orientiation=local_orientation,
-                        image_name=entry.get('name', 'mines')
+                        image_name=entry.get('name', 'mines'),
+                        size_px=(entry.get('width_px'), entry.get('length_px'))
                     )
+            elif object_type in ('Debris', 'Obstacle'):
+                self.create_debris_counter(entry)
+            elif object_type == 'Pedestrian':
+                self.create_pedestrian(entry)
                 
     # ── Drawing Methods ───────────────────────────────────────────────────────
 
@@ -490,7 +527,7 @@ class MapRenderer:
             entry_dict['car_image_name'] = car_image_name
         self.design_dict_list.append(entry_dict)
 
-    def create_dropped_weapon(self, local_starting_x, local_starting_y, orientiation, image_name: str = 'mines'):
+    def create_dropped_weapon(self, local_starting_x, local_starting_y, orientiation, image_name: str = 'mines', size_px=None):
         """
         Draw a dropped weapon asset on the map at given coordinates.
         Attempts to read a sprite from the DB, otherwise falls back to a 
@@ -522,6 +559,12 @@ class MapRenderer:
             rot_orientation = 0.0
             
         weapon_rgba = weapon_image.convert('RGBA')
+        try:                                               # a heavy-duty counter is bigger than its image (dropped.py)
+            w_px, l_px = (int(round(float(v))) for v in size_px) if size_px and all(size_px) else (None, None)
+        except (TypeError, ValueError):
+            w_px, l_px = None, None
+        if w_px and l_px and (w_px, l_px) != weapon_rgba.size:
+            weapon_rgba = weapon_rgba.resize((w_px, l_px))
         pillow_angle = (360 - rot_orientation) % 360
         weapon_rotated = weapon_rgba.rotate(pillow_angle, resample=Image.BICUBIC, expand=True)
         
@@ -545,6 +588,64 @@ class MapRenderer:
             paste_position,
             mask=weapon_rotated.split()[3]
         )
+
+    DEBRIS_IMAGES = {'Debris': 'debris.bmp', 'Obstacle': 'obstacle.bmp'}     # rows in the dropped_images table
+
+    def create_pedestrian(self, entry: dict):
+        """A crew member on foot (pedestrians.py): a dot in his 1/4" square (x, y: its center in inches), in his car's color;
+        a flat oval when prone, grey when unconscious, a black cross when dead; his title's first letter on top."""
+        draw = ImageDraw.Draw(self.current_image)
+        try:
+            cx, cy = float(entry.get('x', 0)) * 40, float(entry.get('y', 0)) * 40
+        except (TypeError, ValueError):
+            return
+        cond = entry.get('condition', 'ok')
+        try:
+            fill = self.color_match(entry.get('color') or 'white') if cond in ('ok', 'wounded') else (150, 150, 150)
+        except Exception:
+            fill = 'white'
+        if entry.get('prone') or cond in ('unconscious', 'dead'):
+            box = [cx - 5, cy - 3, cx + 5, cy + 3]
+        else:
+            box = [cx - 4.5, cy - 4.5, cx + 4.5, cy + 4.5]
+        try:
+            draw.ellipse(box, fill=fill, outline='black')
+        except Exception:
+            draw.ellipse(box, fill='white', outline='black')
+        if cond == 'wounded':
+            draw.ellipse([cx - 1.5, cy - 1.5, cx + 1.5, cy + 1.5], fill='white', outline='black')
+        if cond == 'dead':
+            draw.line([cx - 5, cy - 5, cx + 5, cy + 5], fill='black', width=2)
+            draw.line([cx - 5, cy + 5, cx + 5, cy - 5], fill='black', width=2)
+        letter = str(entry.get('title') or 'P')[:1].upper()
+        try:
+            draw.text((cx + 5, cy - 11), letter, fill='black')
+        except Exception:
+            pass
+
+    def create_debris_counter(self, entry: dict):
+        """A debris or obstacle counter from debris.py, drawn like a dropped weapon: the image from the dropped_images table
+        (debris.bmp / obstacle.bmp), centered on local_starting_x/y_qty and turned to the car's orientation. A debris counter
+        lying along the car (hit on the left or right) is turned a further 90 degrees. Without the image, a plain shape."""
+        tag = 'Obstacle' if entry.get('Obstacle') == 'Obstacle' else 'Debris'
+        image_name = self.DEBRIS_IMAGES[tag]
+        width, length = float(entry.get('width_px', 21)), float(entry.get('length_px', 11))
+        turn = 90 if width < length else 0
+        if self.get_dropped_image_from_db(image_name) is not None:
+            self.create_dropped_weapon(local_starting_x=entry.get('local_starting_x_qty', 0),
+                                       local_starting_y=entry.get('local_starting_y_qty', 0),
+                                       orientiation=(float(entry.get('orientation', 0) or 0) + turn) % 360,
+                                       image_name=image_name)
+            return
+        import math                                        # fallback: a plain shape if the image is missing
+        draw = ImageDraw.Draw(self.current_image)
+        cx = float(entry.get('local_starting_x_qty', 0)) * 40
+        cy = float(entry.get('local_starting_y_qty', 0)) * 40
+        a = math.radians(float(entry.get('orientation', 0) or 0))
+        fx, fy, rx, ry = math.sin(a), -math.cos(a), math.cos(a), math.sin(a)
+        corners = [(cx + sl * length / 2 * fx + sw * width / 2 * rx, cy + sl * length / 2 * fy + sw * width / 2 * ry)
+                   for sl, sw in ((1, -1), (1, 1), (-1, 1), (-1, -1))]
+        draw.polygon(corners, fill=(90, 90, 90) if tag == 'Obstacle' else (150, 105, 60), outline=(0, 0, 0))
 
     # ── Internal Geometry Helpers ─────────────────────────────────────────────
 

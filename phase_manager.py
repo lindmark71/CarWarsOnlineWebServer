@@ -2,6 +2,11 @@ import os
 import re
 from game_engine import GameEngine
 
+GAMES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'games')     # not './games': the server may start elsewhere
+
+COMBAT_START_HOOK = None      # web_server.auto_drop_combat(game_dir, records, combat file name): set by web_server
+
+
 class PhaseProgressionManager:
     """
     Automates Car Wars game state transitions by checking vehicle movement lengths
@@ -16,7 +21,7 @@ class PhaseProgressionManager:
         """
         from game_tables import get_phase_movement
 
-        game_dir = os.path.join('./games', game_id)
+        game_dir = os.path.join(GAMES_DIR, game_id)
         if not os.path.isdir(game_dir):
             return False, "Active game file context missing."
 
@@ -76,7 +81,7 @@ class PhaseProgressionManager:
         from game_tables import (build_movement_queue, build_combat_queue,
                                  process_end_of_turn_hc_recovery)
 
-        game_dir = os.path.join('./games', str(game_id).strip())
+        game_dir = os.path.join(GAMES_DIR, str(game_id).strip())
         if not os.path.isdir(game_dir):
             return False, "Active game file context missing."
 
@@ -102,11 +107,24 @@ class PhaseProgressionManager:
                    and r.get('MovementQueue') != 'MovementQueue'
                    and r.get('CombatQueue') != 'CombatQueue']
 
+        eot_record = None
         if next_phase == 1:   # end-of-turn cleanup
-            for r in records:
-                if r.get('CarPosition') == 'CarPosition':
-                    process_end_of_turn_hc_recovery(r)
+            # Fire, engine trouble and handling recovery for every car (end_of_turn.py); the dice go into the new turn's first file.
+            import end_of_turn
+            try:
+                eot_record = end_of_turn.run(game_dir, records, turn)
+            except Exception as eot_err:
+                import traceback
+                traceback.print_exc()
+                print(f"[EOT ERROR] {eot_err}")
             GameEngine.reset_all_players_turn_actions(game_id)
+
+        try:                                         # dropped weapons: ignition and burning out, counted by phase (dropped.age_phase)
+            import dropped
+            for line in dropped.age_phase(records, f"T{next_turn}P{next_phase}"):
+                print(f"[DROPPED] {line}")
+        except Exception as age_err:
+            print(f"[DROPPED ERROR] {age_err}")
 
         # One entry per owner (newest wins), ordered by position number
         by_owner = {}
@@ -128,7 +146,8 @@ class PhaseProgressionManager:
         new_path = os.path.join(game_dir, new_name)
 
         # ── 1. BUILD THE QUEUES (everything below this line may use `queue`) ──
-        queue = build_movement_queue(players, next_phase)
+        from game_tables import reflex_totals
+        queue = build_movement_queue(players, next_phase, reflex_totals(game_dir))
         queue['game_name'] = game_name
         queue['turn_count'] = next_turn
         queue['round'] = next_turn
@@ -151,10 +170,13 @@ class PhaseProgressionManager:
         # Not on a new turn: this queue was built from last turn's speeds. confirm_turn_speed
         # makes the same check once the players have chosen this turn's speeds.
         if not queue['players'] and next_phase != 1:
-            combat_name = cls.resolve_empty_movement(game_dir, records + [queue, combat_queue])
+            combat_name = cls.resolve_empty_movement(game_dir, records + ([eot_record] if eot_record else []) + [queue, combat_queue])
             print(f"[ENGINE] No movement in T{next_turn}P{next_phase}; created {new_name} and {combat_name}")
             return True, (f"Advanced to Turn {next_turn}, Phase {next_phase}. "
                           f"No movement this phase; now in [Combat].")
+
+        if eot_record:
+            records.append(eot_record)
 
         # ── 3. NORMAL PHASE ──
         records.append(queue)
@@ -203,9 +225,19 @@ class PhaseProgressionManager:
         queue['active_player_turn'] = cls.calculate_combat_initiative(list(cars.values()))
 
         queue['current_system_subphase'] = 'Movement'
+        try:                                         # cars in the air fall a phase even when nobody moves (heights.py)
+            import heights
+            heights.phase_end(game_dir, records, f"T{turn}P{phase}M.txt")
+        except Exception as h_err:
+            print(f"[HEIGHTS ERROR] {h_err}")
         GameEngine.write_game_file(os.path.join(game_dir, f"T{turn}P{phase}M.txt"), records)
 
         queue['current_system_subphase'] = 'Combat'
         combat_name = f"T{turn}P{phase}C.txt"
+        if COMBAT_START_HOOK is not None:            # dropped weapons on automatic fire in the combat part of every phase
+            try:
+                COMBAT_START_HOOK(game_dir, records, combat_name)
+            except Exception as hook_err:
+                print(f"[AUTO DROP ERROR] {hook_err}")
         GameEngine.write_game_file(os.path.join(game_dir, combat_name), records)
         return combat_name

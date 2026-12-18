@@ -20,7 +20,9 @@ def create_database():
             created_at  TEXT NOT NULL,
             status      TEXT NOT NULL DEFAULT 'waiting',
             initial_speed TEXT NOT NULL,
-            auto_start  INTEGER NOT NULL DEFAULT 0
+            auto_start  INTEGER NOT NULL DEFAULT 0,
+            alt_burn_mods INTEGER NOT NULL DEFAULT 0,
+            action_time_limit_seconds INTEGER DEFAULT NULL
         )
     ''')
 
@@ -98,7 +100,8 @@ def create_database():
         CREATE TABLE IF NOT EXISTS dropped_images (
             name        TEXT PRIMARY KEY,
             base64_data TEXT NOT NULL,
-            uploaded_at TEXT NOT NULL
+            uploaded_at TEXT NOT NULL,
+            z_layer     INTEGER NOT NULL DEFAULT -1   -- -1: drawn beneath the cars (mines, oil, debris); 1: above them (smoke)
         )
     ''')    
 

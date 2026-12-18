@@ -90,6 +90,36 @@
             border-bottom-left-radius: 8px;
         }
 
+        /* ── My Car box (top of the right column; only while playing a game) ── */
+        #myCarPanel {
+            width: 220px;
+            border: 1px solid #bbb;
+            border-radius: 6px;
+            background: #fff;
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            color: #222;
+        }
+        #myCarPanel .mc-head {
+            background: #343a40; color: #fff;
+            padding: 3px 6px; border-radius: 5px 5px 0 0;
+            cursor: pointer; user-select: none;
+            display: flex; justify-content: space-between; gap: 6px;
+        }
+        #myCarPanel .mc-sub   { padding: 2px 6px; font-size: 10px; border-bottom: 1px solid #eee; }
+        #myCarPanel .mc-ram-ok   { color: #1e7e34; font-weight: bold; }
+        #myCarPanel .mc-ram-gone { color: #c0392b; font-weight: bold; }
+        #myCarPanel svg { display: block; }
+        #myCarPanel.collapsed .mc-body { display: none; }
+        #myCarPanel .mc-shell { fill: #f6f6f6; stroke: #000; stroke-width: 1; }
+        #myCarPanel .mc-box  { fill: #fff;    stroke: #333;    stroke-width: 0.6; }
+        #myCarPanel .mc-box.metal  { fill: #b9c6cc; }
+        #myCarPanel .mc-box.ca     { fill: #fff0b3; }
+        #myCarPanel .mc-box.lost   { fill: #d9534f; stroke: #7a1f1c; }
+        #myCarPanel .mc-label      { font-size: 7px; fill: #222; }
+        #myCarPanel .mc-label.dead { fill: #c0392b; text-decoration: line-through; }
+        #myCarPanel .mc-front      { font-size: 9px; font-weight: bold; fill: #555; }
+
         .right-column .app-btn,
         .right-column .btn-start,
         .right-column .btn-admin {
@@ -655,6 +685,16 @@
 
     <!-- Right Side Column -->
     <div class="btn-container right-column">
+        <!-- My Car: the logged-in player's own car, drawn from its damage_state (filled by renderMyCar; hidden outside a game) -->
+        <div id="myCarPanel" style="display:none;">
+            <div class="mc-head" onclick="toggleMyCarPanel()" title="Click to show or hide">
+                <span id="myCarTitle">My Car</span><span id="myCarToggle">&#9660;</span>
+            </div>
+            <div class="mc-body">
+                <div class="mc-sub" id="myCarSub"></div>
+                <div id="myCarDiagram"></div>
+            </div>
+        </div>
         <button class="btn-admin"  id="ID_DATABASE"         onclick="clickDatabase()">Database</button>
         <button class="app-btn"    id="ID_CREATE_GAME"      onclick="clickCreateGame()">Create Game</button>
         <button class="app-btn"    id="ID_JOIN_GAME"        onclick="clickJoinGame()">Join Game</button>
@@ -690,10 +730,96 @@
         <button class="app-btn" id="ID_D4R"  onclick="clickD4R()">D4 Bend Right</button>
         <button class="app-btn" id="ID_D5R"  onclick="clickD5R()">D5 Bend Right</button>
         <button class="app-btn" id="ID_D6R"  onclick="clickD6R()">D6 Bend Right</button>
+        <select class="app-btn" id="ID_MORE" onchange="selectMoreManeuver(this)" title="Drifts, swerves, bootlegger, T-stop, pivots" style="margin-left:4px;">
+            <option value="">More maneuvers…</option>
+            <optgroup label="Drifts">
+            <option value="DFL">Drift left (D1)</option>
+            <option value="DFR">Drift right (D1)</option>
+            <option value="SDL">Steep drift left (D3)</option>
+            <option value="SDR">Steep drift right (D3)</option>
+            </optgroup>
+            <optgroup label="Swerves: drift one way, bend the other">
+            <option value="SW1L">Swerve, bend left 15&deg; (D2)</option>
+            <option value="SW2L">Swerve, bend left 30&deg; (D3)</option>
+            <option value="SW3L">Swerve, bend left 45&deg; (D4)</option>
+            <option value="SW4L">Swerve, bend left 60&deg; (D5)</option>
+            <option value="SW5L">Swerve, bend left 75&deg; (D6)</option>
+            <option value="SW6L">Swerve, bend left 90&deg; (D7)</option>
+            <option value="SW1R">Swerve, bend right 15&deg; (D2)</option>
+            <option value="SW2R">Swerve, bend right 30&deg; (D3)</option>
+            <option value="SW3R">Swerve, bend right 45&deg; (D4)</option>
+            <option value="SW4R">Swerve, bend right 60&deg; (D5)</option>
+            <option value="SW5R">Swerve, bend right 75&deg; (D6)</option>
+            <option value="SW6R">Swerve, bend right 90&deg; (D7)</option>
+            </optgroup>
+            <optgroup label="Special">
+            <option value="BLL">Bootlegger reverse, turning left (D7; 20-35 mph)</option>
+            <option value="BLR">Bootlegger reverse, turning right (D7; 20-35 mph)</option>
+            <option value="TSL">T-stop, turning left (D1 per 10 mph)</option>
+            <option value="TSR">T-stop, turning right (D1 per 10 mph)</option>
+            </optgroup>
+            <optgroup label="Pivots (5 mph only)">
+            <option value="PV1L">Pivot left 15&deg; (D0)</option>
+            <option value="PV2L">Pivot left 30&deg; (D0)</option>
+            <option value="PV3L">Pivot left 45&deg; (D0)</option>
+            <option value="PV4L">Pivot left 60&deg; (D0)</option>
+            <option value="PV5L">Pivot left 75&deg; (D0)</option>
+            <option value="PV6L">Pivot left 90&deg; (D0)</option>
+            <option value="PV9L">Pivot left 135&deg; (D0)</option>
+            <option value="PV12L">Pivot left 180&deg; (D0)</option>
+            <option value="PV1R">Pivot right 15&deg; (D0)</option>
+            <option value="PV2R">Pivot right 30&deg; (D0)</option>
+            <option value="PV3R">Pivot right 45&deg; (D0)</option>
+            <option value="PV4R">Pivot right 60&deg; (D0)</option>
+            <option value="PV5R">Pivot right 75&deg; (D0)</option>
+            <option value="PV6R">Pivot right 90&deg; (D0)</option>
+            <option value="PV9R">Pivot right 135&deg; (D0)</option>
+            <option value="PV12R">Pivot right 180&deg; (D0)</option>
+            </optgroup>
+        </select>
+        <select class="app-btn" id="ID_SKID" title="Controlled skid after a bend or swerve: skid this far on your next move">
+            <option value="0">No skid</option>
+            <option value="1">+ skid 1/4" (+D1, fire -1)</option>
+            <option value="2">+ skid 1/2" (+D2, fire -3, -5 mph)</option>
+            <option value="3">+ skid 3/4" (+D3, fire -6, -5 mph, tires 1)</option>
+            <option value="4">+ skid 1" (+D4, no aimed fire, -10 mph, tires 2)</option>
+        </select>
         <button class="app-btn" id="ID_FIRE" onclick="clickFire()"style="margin-left:20px;">Firing Action</button>
+        <button class="app-btn" id="ID_CONDITIONS" onclick="openConditionsDialog()" style="margin-left:4px;" title="Weather, road surface and light">Conditions</button>
+        <button class="app-btn" id="ID_PEDESTRIANS" onclick="openPedestrianDialog()" style="margin-left:4px;" title="Get out of the vehicle, and play your crew on foot">On Foot</button>
         <!-- NEW: Confirm Button anchored completely to the right edge -->
         <button class="app-btn" id="ID_CONFIRM" onclick="clickConfirm(event)" 
                 style="background-color: #28a745; margin-left: auto;">Confirm Action</button>
+    </div>
+
+    <!-- Game conditions (weather, road surface, light) -->
+    <div class="modal-overlay" id="conditionsModal">
+        <div class="modal">
+            <h2>Game Conditions</h2>
+            <div class="modal-field"><label for="condWeather">Weather</label><select id="condWeather"></select></div>
+            <div class="modal-field"><label for="condSurface">Road surface</label><select id="condSurface"></select></div>
+            <div class="modal-field"><label for="condLight">Light</label><select id="condLight"></select></div>
+            <div id="condDescription" style="font-size:13px; margin-bottom:10px;"></div>
+            <div id="condError" style="display:none; color:#b00; font-size:13px; margin-bottom:10px;"></div>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="document.getElementById('conditionsModal').classList.remove('active')">Close</button>
+                <button class="btn-confirm-green" onclick="saveConditions()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Crew on foot (pedestrians.py) -->
+    <div class="modal-overlay" id="pedestrianModal">
+        <div class="modal" style="max-width:640px;">
+            <h2>Crew on Foot</h2>
+            <div id="pedPhase" style="font-size:13px; margin-bottom:8px;"></div>
+            <div id="pedInside"></div>
+            <div id="pedList"></div>
+            <div id="pedMessage" style="font-size:13px; margin:8px 0; white-space:pre-line;"></div>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="document.getElementById('pedestrianModal').classList.remove('active')">Close</button>
+            </div>
+        </div>
     </div>
 
     <!-- Create Game Modal -->
@@ -732,6 +858,33 @@
                     <input type="checkbox" id="autoStartToggle">
                     <span class="toggle-slider"></span>
                 </label>
+            </div>
+            <div class="toggle-row" title="Optional Fire Rules (Compendium p.43): each fiery hit adds its fire modifier, which keeps counting for its burn duration; a fire starts on 2d at or under the total">
+                <label for="altBurnModsToggle">Alternate burn mods (optional fire rules)</label>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="altBurnModsToggle">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="modal-row">
+                <label for="actionTimeLimitSelect">Action Time Limit</label>
+                <select id="actionTimeLimitSelect">
+                    <option value="30">30 seconds</option>
+                    <option value="60">1 minute</option>
+                    <option value="300">5 minutes</option>
+                    <option value="900">15 minutes</option>
+                    <option value="1800">30 minutes</option>
+                    <option value="3600">1 hour</option>
+                    <option value="7200">2 hours</option>
+                    <option value="14400">4 hours</option>
+                    <option value="28800">8 hours</option>
+                    <option value="86400">1 day</option>
+                    <option value="604800">1 week</option>
+                    <option value="" selected>No limit (wait forever)</option>
+                </select>
+            </div>
+            <div style="font-size:12px; color:#666; margin:-6px 0 12px 0;">
+                A player who takes longer than this to choose a speed, move or fire is skipped. Players agree to it when they join.
             </div>
 
             <!-- 
@@ -798,6 +951,7 @@
                                    oninput="document.getElementById('joinSpeedDisplay').textContent = this.value">
                             <span id="joinMaxSpeedLabel" style="font-size: 12px; color: #666; font-weight: bold;">60</span>
                         </div>
+                        <div id="joinSpeedNote" style="display: none; font-size: 12px; color: #a35a00;"></div>
                     </div>
     
                     <div class="modal-row">
@@ -814,6 +968,12 @@
                             <option value="">-- Loading car images... --</option>
                         </select>
                     </div>
+
+                    <!-- What the chosen design is: the Walkaround lines from the Designer's record sheet -->
+                    <div id="joinDesignWalkaround" style="display:none; background:#f4f4f9; border-radius:6px; padding:10px 12px; font-size:13px; box-sizing:border-box;">
+                        <strong>Walkaround</strong>
+                        <div id="joinDesignWalkaroundText" style="margin-top:6px; font-family:monospace; white-space:pre-line; line-height:1.5; color:#333;"></div>
+                    </div>
                 </div>
     
                 <div class="modal-column">
@@ -824,7 +984,9 @@
                             <tr><td style="color:#666; padding:3px 0;">Max Players:</td><td id="detailPlayers" style="font-weight:bold;"></td></tr>
                             <tr><td style="color:#666; padding:3px 0;">Division:</td><td id="detailDivision" style="font-weight:bold;"></td></tr>
                             <tr><td style="color:#666; padding:3px 0;">Created By:</td><td id="detailCreatedBy" style="font-weight:bold;"></td></tr>
+                            <tr><td style="color:#666; padding:3px 0; vertical-align:top;">Action Time Limit:</td><td id="detailActionLimit" style="font-weight:bold;"></td></tr>
                         </table>
+                        <div id="detailActionLimitNote" style="margin-top:8px; font-size:12px; color:#7a4b00;"></div>
                     </div>
     
                     <div id="carImageJoinPreview" style="display:none; width:100%; background:#2a2a2a; padding:15px; border-radius:6px; text-align:center; box-sizing:border-box;">
@@ -1095,6 +1257,18 @@
                     <!-- Populated dynamically -->
                 </div>
             </div>
+            <div class="modal-field" id="firingPartField" style="display:none;">
+                <label for="firingTargetPart">Aim at</label>
+                <select id="firingTargetPart" onchange="onFiringPartChange()">
+                    <option value="body">Vehicle</option>
+                </select>
+            </div>
+            <div class="modal-field" id="firingAutoField" style="display:none;">
+                <label style="font-weight:normal;">
+                    <input type="checkbox" id="firingAutoToggle">
+                    <span id="firingAutoLabel">Put this weapon on automatic</span>
+                </label>
+            </div>
             <div id="firingActionError" style="display:none; margin-bottom:14px; padding:8px 12px; background-color:#fff3cd; border:1px solid #ffc107; border-radius:4px; font-size:13px; color:#856404;"></div>
         </div>
         <div class="modal-buttons">
@@ -1180,6 +1354,24 @@
 
 
     <script>
+        // shots left in a weapon (firing dialog); 'reload' when the next firing action swaps in a spare magazine
+        // A game's Action Time Limit in words: seconds -> the largest unit that fits exactly; null/empty -> no limit
+        function formatActionTimeLimit(seconds) {
+            const s = parseInt(seconds, 10);
+            if (!Number.isFinite(s) || s <= 0) return 'No limit (the game waits for every player)';
+            const units = [[604800, 'week'], [86400, 'day'], [3600, 'hour'], [60, 'minute'], [1, 'second']];
+            for (const [size, name] of units) {
+                if (s % size === 0) { const n = s / size; return `${n} ${name}${n === 1 ? '' : 's'}`; }
+            }
+            return `${s} seconds`;
+        }
+
+        function weaponAmmoText(w) {
+            if (w == null || w.ammo === undefined || w.ammo === null) return '';
+            if (w.reload) return ` [empty - this action reloads; ${w.spare_mags} spare mag${w.spare_mags === 1 ? '' : 's'}]`;
+            return ` [${w.ammo} shot${w.ammo === 1 ? '' : 's'}${w.spare_mags ? ` + ${w.spare_mags} mag${w.spare_mags === 1 ? '' : 's'}` : ''}]`;
+        }
+
         // ── Movement State ────────────────────────────────────────────────
         // 1. PLACE THIS AT THE VERY TOP OF YOUR SCRIPT tag, outside of any functions:
         let diceDismissalTimer = null; 
@@ -1346,14 +1538,7 @@
                     }
 
                     ctx.restore();
-                    // DEBUG: red dot at the server's reported position (unrotated, unshifted)
-                    ctx.save();
-                    ctx.fillStyle = 'red';
-                    ctx.beginPath();
-                    ctx.arc(gx, gy, 5, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.restore();     
-                } 
+                }
 
                 ctx.restore();       
             }
@@ -1891,6 +2076,8 @@
             document.getElementById('numPlayers').value        = 2;
             document.getElementById('divisionSlider').value    = 5000;
             document.getElementById('autoStartToggle').checked = false;
+            document.getElementById('altBurnModsToggle').checked = false;
+            document.getElementById('actionTimeLimitSelect').value = '';
             updateDivisionDisplay(5000);
             document.getElementById('createMinSpeed').value = 20;
             document.getElementById('createInitialSpeed').value = 60;
@@ -1957,6 +2144,9 @@
             const players   = parseInt(document.getElementById('numPlayers').value);
             const division  = parseInt(document.getElementById('divisionSlider').value);
             const autoStart = document.getElementById('autoStartToggle').checked;
+            const altBurnMods = document.getElementById('altBurnModsToggle').checked;
+            const actionLimitRaw = document.getElementById('actionTimeLimitSelect').value;
+            const actionTimeLimit = actionLimitRaw === '' ? null : parseInt(actionLimitRaw, 10);
             const minInitialSpeed = parseInt(document.getElementById('createMinSpeed').value, 10);
             const maxInitialSpeed = parseInt(document.getElementById('createInitialSpeed').value, 10);
 
@@ -1976,6 +2166,8 @@
                         division, 
                         username: currentUser, 
                         auto_start: autoStart,
+                        alt_burn_mods: altBurnMods,
+                        action_time_limit_seconds: actionTimeLimit,
                         // ── Send both values to python handlers ──
                         min_initial_speed: minInitialSpeed,
                         initial_speed: maxInitialSpeed // matches existing field naming keys
@@ -1984,7 +2176,7 @@
                 if (response.ok) {
                     const result = await response.json();
                     closeCreateGameDialog();
-                    alert(`Game "${gameName}" created!${autoStart ? '\nAuto-start is ON.' : ''}`);
+                    alert(`Game "${gameName}" created!${autoStart ? '\nAuto-start is ON.' : ''}${altBurnMods ? '\nAlternate burn mods are ON.' : ''}\nAction Time Limit: ${formatActionTimeLimit(actionTimeLimit)}.`);
                     // Show the map immediately after game creation
                     if (result.id) loadGameFileList(result.id);
                 } else {
@@ -2014,6 +2206,7 @@
             document.getElementById('joinCarImageSelect').value          = '';
             document.getElementById('gameDetails').style.display         = 'none';
             document.getElementById('designValidationMsg').style.display = 'none';
+            document.getElementById('joinDesignWalkaround').style.display = 'none';
             document.getElementById('carImageJoinPreview').style.display = 'none';
             currentJoinGameDivision = null;
             document.getElementById('joinGameModal').classList.add('active');
@@ -2042,8 +2235,9 @@
                                 data-division="${g.division}"
                                 data-createdby="${g.created_by}"
                                 data-mininitialspeed="${g.min_initial_speed ?? 0}"
-                                data-initialspeed="${g.max_initial_speed ?? g.initial_speed ?? 60}">
-                                ${g.name}
+                                data-initialspeed="${g.max_initial_speed ?? g.initial_speed ?? 60}"
+                                data-actionlimit="${g.action_time_limit_seconds ?? ''}">
+                                ${g.name} (action limit: ${g.action_time_limit_seconds ? formatActionTimeLimit(g.action_time_limit_seconds) : 'none'})
                             </option>`
                         ).join('');
                 } else {
@@ -2058,6 +2252,7 @@
         async function populateDesignDropdown(division = null) {
             const select = document.getElementById('joinDesignSelect');
             const myToken = ++designLoadToken;
+            showDesignWalkaround('');                              // the list is about to change: no design is chosen
             if (!division) {
                 select.innerHTML = '<option value="">-- Select a game first --</option>';
                 return;
@@ -2164,7 +2359,72 @@
             return parseInt(match[1]) * 1000;
         }
 
+        // ── Starting speed slider: the game's range, capped at the chosen design's top speed ──
+        let joinGameSpeedRange = { min: 0, max: 60 };
+        let joinSpeedToken = 0;
+
+        function setJoinSpeedRange(lo, hi, note, startAtMax = false) {
+            const slider = document.getElementById('joinInitialSpeed');
+            if (!slider) return;
+            const keep = parseInt(slider.value, 10);                  // keep the player's choice when it still fits
+            slider.min = lo;
+            slider.max = Math.max(lo, hi);
+            slider.value = (!startAtMax && keep >= lo && keep <= hi) ? keep : Math.max(lo, hi);
+            slider.disabled = hi < lo;
+            document.getElementById('joinSpeedDisplay').textContent = slider.value;
+            document.getElementById('joinMinSpeedLabel').textContent = lo;
+            document.getElementById('joinMaxSpeedLabel').textContent = Math.max(lo, hi);
+            const noteBox = document.getElementById('joinSpeedNote');
+            noteBox.textContent = note || '';
+            noteBox.style.display = note ? 'block' : 'none';
+        }
+
+        async function updateJoinSpeedForDesign(filename) {
+            const gameId = document.getElementById('joinGameSelect').value;
+            const myToken = ++joinSpeedToken;
+            if (!gameId || !filename) {
+                setJoinSpeedRange(joinGameSpeedRange.min, joinGameSpeedRange.max, '');
+                return;
+            }
+            try {
+                const response = await fetch(`/starting_speed_limits/${encodeURIComponent(gameId)}?design=${encodeURIComponent(filename)}`);
+                if (myToken !== joinSpeedToken || !response.ok) return;   // the player picked something else meanwhile
+                const lim = await response.json();
+                let note = '';
+                if (lim.max < lim.min) {
+                    note = `⚠ This design's top speed is ${lim.top_speed} mph, below this game's minimum starting speed of ${lim.min} mph. Choose another design.`;
+                } else if (lim.max < lim.game_max) {
+                    note = `Capped at ${lim.max} mph by this design's top speed of ${lim.top_speed} mph (the game allows up to ${lim.game_max}).`;
+                }
+                setJoinSpeedRange(lim.min, lim.max, note);
+            } catch (err) {
+                console.error('Could not load the starting speed limits:', err);
+            }
+        }
+
+        let walkaroundToken = 0;
+        async function showDesignWalkaround(filename) {
+            const box = document.getElementById('joinDesignWalkaround');
+            const text = document.getElementById('joinDesignWalkaroundText');
+            const myToken = ++walkaroundToken;
+            box.style.display = 'none';
+            if (!filename) return;
+            try {
+                const response = await fetch(`/design_walkaround?design=${encodeURIComponent(filename)}`);
+                if (myToken !== walkaroundToken || !response.ok) return;   // the player picked another design meanwhile
+                const data = await response.json();
+                const lines = (data.lines || []).slice();
+                if (data.top_speed != null) lines.push(`Top Speed: ${data.top_speed} mph`);
+                text.textContent = lines.join('\n');
+                box.style.display = 'block';
+            } catch (err) {
+                console.error('Could not load the design walkaround:', err);
+            }
+        }
+
         function onDesignSelected(filename) {
+            updateJoinSpeedForDesign(filename);
+            showDesignWalkaround(filename);
             const msgBox = document.getElementById('designValidationMsg');
             msgBox.style.display = 'none'; msgBox.textContent = '';
             if (!filename || !currentJoinGameDivision) return;
@@ -2201,6 +2461,11 @@
             document.getElementById('detailPlayers').textContent = option.dataset.players;
             document.getElementById('detailDivision').textContent = Number(option.dataset.division).toLocaleString();
             document.getElementById('detailCreatedBy').textContent = option.dataset.createdby;
+            const actionLimit = option.dataset.actionlimit;
+            document.getElementById('detailActionLimit').textContent = formatActionTimeLimit(actionLimit);
+            document.getElementById('detailActionLimitNote').textContent = actionLimit
+                ? `By joining, you agree: if you take longer than ${formatActionTimeLimit(actionLimit)} to choose your speed, move or fire, your action is skipped.`
+                : 'The game waits as long as it takes for every player to act.';
             details.style.display = 'block';
             currentJoinGameDivision = parseInt(option.dataset.division);
             populateDesignDropdown(currentJoinGameDivision);
@@ -2217,18 +2482,8 @@
                 const allowedMinSpeed = option.dataset.mininitialspeed ? parseInt(option.dataset.mininitialspeed, 10) : 0;
                 const allowedMaxSpeed = option.dataset.initialspeed ? parseInt(option.dataset.initialspeed, 10) : 60;
                 
-                // Apply bounding limits to slider ranges programmatically
-                speedSlider.min = allowedMinSpeed;
-                speedSlider.max = allowedMaxSpeed;
-                
-                // Default the slider handle position to the maximum limits permitted
-                speedSlider.value = allowedMaxSpeed;
-                speedDisplay.textContent = allowedMaxSpeed;
-                
-                // Update the lower/upper text anchors to prevent visual confusion
-                if (minLabel) minLabel.textContent = allowedMinSpeed;
-                if (maxLabel) maxLabel.textContent = allowedMaxSpeed;
-                
+                joinGameSpeedRange = { min: allowedMinSpeed, max: allowedMaxSpeed };   // the game's own range, before any design caps it
+                setJoinSpeedRange(allowedMinSpeed, allowedMaxSpeed, '', true);   // a new game starts the slider at its maximum
                 speedContainer.style.display = 'flex';
             }
                    
@@ -2778,6 +3033,242 @@
         // Polls the server every N seconds to detect when the current
         // game file has been updated by another player, then re-renders.
 
+        // ══════════════════════ My Car box ══════════════════════
+        // The logged-in player's own car, drawn from its damage_state (sent as my_car by /api/game_state) in the style of
+        // the Designer's printed car sheet: one box per damage point, lost points filled red. Front is up, as on the map.
+        // Hover any part for its exact numbers.
+        const MC_W = 220, MC_H = 334;
+        const MC_SVG = 'http://www.w3.org/2000/svg';
+
+        function mcEl(tag, attrs, parent) {
+            const e = document.createElementNS(MC_SVG, tag);
+            for (const k in attrs) e.setAttribute(k, attrs[k]);
+            if (parent) parent.appendChild(e);
+            return e;
+        }
+
+        function mcAbbrev(name) {
+            const words = String(name || '').replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+            if (words.length > 1) return words.map(w => w[0]).join('').toUpperCase().slice(0, 3);
+            return (words[0] || '?').slice(0, 3);
+        }
+
+        // One run of damage boxes in the area (x, y, w, h), under an optional label.
+        // segments: [{max, dp, cls}] - each segment's intact boxes come first, then its lost ones (filled red).
+        // fromBottom: fill from the bottom row up (the back armor, whose outer layer is at the bottom edge).
+        function mcBoxes(svg, x, y, w, h, segments, label, tip, opts = {}) {
+            const g = mcEl('g', {}, svg);
+            mcEl('title', {}, g).textContent = tip || label || '';
+            let top = y;
+            if (label) {
+                const t = mcEl('text', { x: x + w / 2, y: y + 7, 'text-anchor': 'middle',
+                                         class: 'mc-label' + (opts.dead ? ' dead' : '') }, g);
+                t.textContent = label;
+                top += 9;
+            }
+            const total = segments.reduce((n, s) => n + Math.max(0, s.max || 0), 0);
+            const avail = y + h - top;
+            if (total <= 0 || avail <= 1) return g;
+            let pitch = 0, cols = 0;
+            for (const p of [8, 7, 6, 5, 4, 3, 2]) {             // the biggest boxes that fit
+                const c = Math.max(1, Math.floor(w / p));
+                if (Math.ceil(total / c) * p <= avail) { pitch = p; cols = Math.min(c, total); break; }
+            }
+            if (!pitch) return g;                                 // far too many to draw: the label and the tooltip still say it
+            const rows = Math.ceil(total / cols);
+            const gx = x + (w - cols * pitch) / 2;
+            const size = Math.max(1.5, pitch - 1);
+            let i = 0;
+            for (const s of segments) {
+                for (let k = 0; k < (s.max || 0); k++, i++) {
+                    let row = Math.floor(i / cols);
+                    if (opts.fromBottom) row = rows - 1 - row;
+                    const lost = k >= Math.max(0, s.dp || 0);
+                    mcEl('rect', { x: gx + (i % cols) * pitch, y: top + row * pitch, width: size, height: size,
+                                   class: `mc-box ${s.cls || ''}${lost ? ' lost' : ''}` }, g);
+                }
+            }
+            return g;
+        }
+
+        function mcArmorSegments(side) {          // outer layer first (it is on the outside), then inner
+            const segs = [];
+            for (const layer of ['outer', 'inner']) {
+                const a = side && side[layer];
+                if (a && a.max > 0) segs.push({ max: a.max, dp: a.dp, cls: a.kind === 'metal' ? 'metal' : '' });
+            }
+            return segs;
+        }
+
+        function mcArmorText(name, side) {
+            const parts = [];
+            for (const layer of ['outer', 'inner']) {
+                const a = side && side[layer];
+                if (a && a.max > 0) parts.push(`${a.kind === 'metal' ? 'M' : 'P'}${a.dp}/${a.max}`);
+            }
+            return parts.length ? `${name} ${parts.join(' ')}` : `${name} none`;
+        }
+
+        function mcArmorShort(name, side) {      // one total for the narrow places (both layers added together)
+            let dp = 0, max = 0;
+            for (const layer of ['outer', 'inner']) {
+                const a = side && side[layer];
+                if (a && a.max > 0) { dp += a.dp; max += a.max; }
+            }
+            return max ? `${name} ${dp}/${max}` : `${name} none`;
+        }
+
+        function mcArmorTip(name, side) {
+            const parts = [];
+            for (const layer of ['outer', 'inner']) {
+                const a = side && side[layer];
+                if (a && a.max > 0) parts.push(`${layer} ${a.kind}: ${a.dp} of ${a.max} DP`);
+            }
+            return `${name} armor - ` + (parts.length ? parts.join(', ') : 'none');
+        }
+
+        function mcArmorDead(side) {
+            const segs = mcArmorSegments(side);
+            return segs.length > 0 && segs.every(s => s.dp <= 0);
+        }
+
+        // Weapons spread along an area: side by side (horizontal) or stacked (vertical)
+        function mcWeapons(svg, list, x, y, w, h, horizontal) {
+            if (!list.length) return;
+            const n = list.length;
+            list.forEach((wp, i) => {
+                const bx = horizontal ? x + i * w / n : x, by = horizontal ? y : y + i * h / n;
+                const bw = horizontal ? w / n : w, bh = horizontal ? h : h / n;
+                const dead = (wp.dp || 0) <= 0;
+                mcBoxes(svg, bx, by, bw, bh, [{ max: wp.max, dp: wp.dp, cls: '' }], mcAbbrev(wp.name),
+                        `${wp.name} (${wp.side}): ${wp.dp} of ${wp.max} DP${dead ? ' - DESTROYED' : ''}`, { dead });
+            });
+        }
+
+        const MC_TIRE_SPOTS = {
+            front_left: [2, 44], front_right: [188, 44], middle_left: [2, 144], middle_right: [188, 144],
+            back_left: [2, 244], back_right: [188, 244],
+        };
+        const MC_TIRE_SHORT = { front_left: 'FL', front_right: 'FR', middle_left: 'ML', middle_right: 'MR',
+                                back_left: 'BL', back_right: 'BR', front: 'F', back: 'B' };
+
+        function renderMyCar(myCar) {
+            const panel = document.getElementById('myCarPanel');
+            if (!panel) return;
+            if (!myCar || !myCar.state) {
+                panel.style.display = 'none';
+                panel.dataset.key = '';
+                return;
+            }
+            panel.style.display = '';
+            const key = JSON.stringify(myCar);
+            if (panel.dataset.key === key) return;                // nothing changed since the last poll
+            panel.dataset.key = key;
+            if (localStorage.getItem('myCarCollapsed') === '1') panel.classList.add('collapsed');
+
+            const st = myCar.state;
+            document.getElementById('myCarTitle').textContent = myCar.design || 'My Car';
+            const sub = [];
+            if (myCar.speed !== undefined && myCar.speed !== null)
+                sub.push(`Speed <b>${myCar.speed}</b> mph` + (myCar.top_speed ? ` (top ${myCar.top_speed})` : ''));
+            if (st.ramplate)
+                sub.push(st.ramplate.working ? '<span class="mc-ram-ok">Ramplate OK</span>'
+                                             : '<span class="mc-ram-gone">Ramplate destroyed</span>');
+            if (myCar.burning) sub.push('<span class="mc-ram-gone">ON FIRE</span>');
+            if (myCar.driver_note) sub.push(`<span class="mc-ram-gone">${myCar.driver_note}</span>`);
+            if (myCar.height_note) sub.push(`<span class="mc-ram-gone">${myCar.height_note}</span>`);
+            const hurt = Object.entries(myCar.crew_conditions || {}).filter(([, c]) => c !== 'ok');
+            if (hurt.length) sub.push(hurt.map(([t, c]) => `${t} <b>${c}</b>`).join(', '));
+            if ((myCar.ammo || []).length)
+                sub.push('Ammo: ' + myCar.ammo.map(a => `${a.name} ${a.shots}${a.mags ? `+${a.mags}mag` : ''}`).join(', '));
+            document.getElementById('myCarSub').innerHTML = sub.join(' &middot; ') || '&nbsp;';
+
+            const holder = document.getElementById('myCarDiagram');
+            holder.innerHTML = '';
+            const svg = mcEl('svg', { width: MC_W, height: MC_H, viewBox: `0 0 ${MC_W} ${MC_H}` }, holder);
+            const armor = st.armor || {};
+
+            mcEl('text', { x: 4, y: 11, class: 'mc-front' }, svg).textContent = '\u25B2 FRONT';
+            mcEl('rect', { x: 34, y: 40, width: 152, height: 272, rx: 6, class: 'mc-shell' }, svg);
+
+            // tires, outside the body
+            for (const t of st.tires || []) {
+                let spot = MC_TIRE_SPOTS[t.id];
+                let w = 30, h = 64;
+                if (!spot && t.id === 'front') { spot = [95, 14]; w = 30; h = 25; }
+                if (!spot && t.id === 'back')  { spot = [95, 313]; w = 30; h = 20; }
+                if (!spot) continue;
+                const short = MC_TIRE_SHORT[t.id] || t.id;
+                mcBoxes(svg, spot[0], spot[1], w, h, [{ max: t.max, dp: t.dp, cls: '' }], `${short} ${t.dp}`,
+                        `Tire ${t.id.replace('_', ' ')}: ${t.dp} of ${t.max} DP${t.dp <= 0 ? ' - DESTROYED' : ''}`, { dead: t.dp <= 0 });
+            }
+
+            // armor on the four edges
+            mcBoxes(svg, 38, 43, 144, 31, mcArmorSegments(armor.front), mcArmorText('Front', armor.front), mcArmorTip('Front', armor.front), { dead: mcArmorDead(armor.front) });
+            mcBoxes(svg, 38, 278, 144, 31, mcArmorSegments(armor.back), mcArmorText('Back', armor.back), mcArmorTip('Back', armor.back), { dead: mcArmorDead(armor.back), fromBottom: true });
+            mcBoxes(svg, 36, 77, 23, 199, mcArmorSegments(armor.left), mcArmorShort('L', armor.left), mcArmorTip('Left', armor.left), { dead: mcArmorDead(armor.left) });
+            mcBoxes(svg, 161, 77, 23, 199, mcArmorSegments(armor.right), mcArmorShort('R', armor.right), mcArmorTip('Right', armor.right), { dead: mcArmorDead(armor.right) });
+
+            // weapons by facing
+            const on = side => (st.weapons || []).filter(w => w.side === side);
+            mcWeapons(svg, on('front'), 83, 77, 54, 24, true);
+            mcWeapons(svg, on('back'), 83, 253, 54, 23, true);
+            mcWeapons(svg, on('left'), 61, 77, 20, 199, false);
+            mcWeapons(svg, on('right'), 139, 77, 20, 199, false);
+
+            // power plant
+            if (st.engine) {
+                const dead = st.engine.dp <= 0;
+                mcBoxes(svg, 83, 103, 54, 32, [{ max: st.engine.max, dp: st.engine.dp, cls: '' }], `PP ${st.engine.dp}/${st.engine.max}`,
+                        `Power plant: ${st.engine.dp} of ${st.engine.max} DP${dead ? ' - DESTROYED' : ''}`, { dead });
+            }
+
+            // crew, each with the component armor that covers them (armor shared by two crew is drawn with the first)
+            const crew = st.crew || [];
+            const drawnCA = new Set();
+            crew.forEach((c, i) => {
+                const h = 58 / Math.max(1, crew.length), y = 137 + i * h;
+                const segs = [], tips = [];
+                let caDp = 0, caMax = 0;
+                for (const ca of st.component_armor || []) {
+                    if ((ca.covers || []).includes(c.id) && !drawnCA.has(ca.id)) {
+                        drawnCA.add(ca.id);
+                        segs.push({ max: ca.max, dp: ca.dp, cls: ca.kind === 'metal' ? 'metal' : 'ca' });
+                        caDp += ca.dp; caMax += ca.max;
+                        tips.push(`component armor (${ca.kind}${ca.covers.length > 1 ? ', shared' : ''}): ${ca.dp} of ${ca.max} DP`);
+                    }
+                }
+                segs.push({ max: c.max, dp: c.dp, cls: '' });
+                if (c.body_armor) tips.push(`body armor: ${c.body_armor} left`);
+                if (c.impact_armor) tips.push(`impact armor: ${c.impact_armor} left`);
+                const short = c.title.toLowerCase() === 'driver' ? 'DR' : c.title.toLowerCase() === 'gunner' ? 'GR' : mcAbbrev(c.title);
+                const extra = (caMax ? ` CA${caDp}/${caMax}` : '') + (c.body_armor ? ` BA${c.body_armor}` : '') + (c.impact_armor ? ` IA${c.impact_armor}` : '');
+                const dead = c.dp <= 0;
+                mcBoxes(svg, 83, y, 54, h, segs, `${short} ${c.dp}/${c.max}${extra}`,
+                        `${c.title}: ${c.dp} of ${c.max} DP${dead ? ' - OUT' : ''}` + (tips.length ? '\n' + tips.join('\n') : ''), { dead });
+            });
+
+            // top and underbody armor, each with any weapons mounted there
+            mcBoxes(svg, 83, 197, 27, 16, mcArmorSegments(armor.top), mcArmorShort('T', armor.top), mcArmorTip('Top', armor.top), { dead: mcArmorDead(armor.top) });
+            mcBoxes(svg, 110, 197, 27, 16, mcArmorSegments(armor.underbody), mcArmorShort('U', armor.underbody), mcArmorTip('Underbody', armor.underbody), { dead: mcArmorDead(armor.underbody) });
+            mcWeapons(svg, on('top'), 83, 214, 27, 16, false);
+            mcWeapons(svg, on('underbody'), 110, 214, 27, 16, false);
+
+            // gas tank
+            if (st.gas_tank) {
+                const dead = st.gas_tank.dp <= 0;
+                mcBoxes(svg, 83, 231, 54, 21, [{ max: st.gas_tank.max, dp: st.gas_tank.dp, cls: '' }], `GT ${st.gas_tank.dp}/${st.gas_tank.max}`,
+                        `Gas tank: ${st.gas_tank.dp} of ${st.gas_tank.max} DP${dead ? ' - DESTROYED' : ''}`, { dead });
+            }
+        }
+
+        function toggleMyCarPanel() {
+            const panel = document.getElementById('myCarPanel');
+            const collapsed = panel.classList.toggle('collapsed');
+            localStorage.setItem('myCarCollapsed', collapsed ? '1' : '0');
+            document.getElementById('myCarToggle').innerHTML = collapsed ? '&#9654;' : '&#9660;';
+        }
+
         const POLL_INTERVAL_MS = 5000;   // check every 5 seconds
         let   pollTimer        = null;
         let   lastKnownMtime   = null;
@@ -2794,6 +3285,7 @@
         
         function startPolling(filename, gameId = null) {
             stopPolling(); // Safely clear out any lingering timers
+            if (!gameId) renderMyCar(null);   // not in a game: no My Car box
             if (!filename) return;
             console.log("2815 [startPolling] ")
             // Track state locally to ensure we only prompt the dialog ONCE per turn transition
@@ -2833,6 +3325,8 @@
                         if (stateResponse.ok) {
                             console.log("2851 [startPolling] ")
                             const gameStatePayload = await stateResponse.json(); //phase_type
+                            showCollisionRolls(gameStatePayload.collision_rolls);   // collision and gunfire dice rolls: each is shown once
+                            renderMyCar(gameStatePayload.success ? gameStatePayload.my_car : null);   // the My Car box (hidden for spectators)
                             console.log("[DEBUG] gameStatePayload.phase_type: ", gameStatePayload.phase_type)
         
                             console.log("2855 [startPolling] ")
@@ -3130,6 +3624,19 @@
             } else if (halfLeft <= 0) {
                 disable('ID_HALF');
             }
+
+            // A car that cannot steer (tires lost on two corners) or is skidding, spinning or rolling only goes straight ahead
+            const onlyStraight = gameStatePayload?.my_car?.straight_only;
+            MOVEMENT_BUTTON_IDS.forEach(id => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                if (onlyStraight && id !== 'ID_STR' && id !== 'ID_HALF') {
+                    disable(id);
+                    btn.title = `Straight ahead only: ${onlyStraight}`;
+                } else if (btn.title && btn.title.startsWith('Straight ahead only')) {
+                    btn.title = '';
+                }
+            });
         }
 
         // ── Bottom row buttons ────────────────────────────────────────────
@@ -3150,11 +3657,22 @@
                     body: JSON.stringify({ game_id: activeGameId, maneuver: maneuverCode })
                 });
         
-                if (!response.ok) throw new Error("Maneuver processing error");
+                if (!response.ok) {                         // not allowed now: say why on the movement line
+                    const err = await response.json().catch(() => ({}));
+                    const hud = document.getElementById('live-movement-hud');
+                    if (hud) { hud.textContent = err.error || 'That maneuver is not allowed now.'; hud.style.display = 'flex'; }
+                    else { alert(err.error || 'That maneuver is not allowed now.'); }
+                    return;
+                }
                 const data = await response.json();
         
                 if (data.status === 'success' && data.ghost) {
                     let ghostData = data.ghost;
+                    const hud = document.getElementById('live-movement-hud');
+                    if (hud) {                                  // a Crash Table result moves the car this time: say how
+                        hud.textContent = data.crash_notes ? `Crash: ${data.crash_notes.join('; ')}` : '';
+                        hud.style.display = data.crash_notes ? 'flex' : 'none';
+                    }
         
                     // 2. Map structural type tags right onto client runtime engine scope
                     ghostData.maneuver_preview_type = ghostData.maneuver_preview_type || maneuverCode;
@@ -3221,7 +3739,7 @@
         let currentPhaseType = "M"; // Defaults to 'M' (Movement) or 'C' (Combat)
         
         function updateButtonAvailability(phaseIndicator) {
-            const maneuverButtons = document.querySelectorAll('.bottom-row .app-btn:not(#ID_CONFIRM):not(#ID_FIRE)');
+            const maneuverButtons = document.querySelectorAll('.bottom-row .app-btn:not(#ID_CONFIRM):not(#ID_FIRE):not(#ID_CONDITIONS):not(#ID_PEDESTRIANS)');
             const fireActionButton = document.getElementById('ID_FIRE');
         
             if (phaseIndicator === 'Combat') {
@@ -3401,7 +3919,20 @@
         }
 
         // ── Master Driving Selection Pipeline ─────────────────────────────────
+        // A bend or swerve with the controlled-skid box set gets '+K<n>' (rulebook p.10)
+        function withControlledSkid(code) {
+            const skid = parseInt(document.getElementById('ID_SKID')?.value || '0', 10);
+            return (skid > 0 && /^(D|SW)\d[LR]$/.test(code)) ? `${code}+K${skid}` : code;
+        }
+
+        function selectMoreManeuver(sel) {
+            const code = sel.value;
+            sel.selectedIndex = 0;
+            if (code) selectDrivingVector(code);
+        }
+
         function selectDrivingVector(maneuverCode) {
+            maneuverCode = withControlledSkid(maneuverCode);
             console.log(`[TACTICAL MOTOR COORDINATOR] Staging vector choice: ${maneuverCode}`);
             
             // Highlight pressed dashboard tracking buttons
@@ -3470,7 +4001,7 @@
                 (dialogData.weapons || []).forEach(action => {
                     const opt = document.createElement('option');
                     opt.value = action.id;
-                    opt.textContent = action.label + (action.available ? '' : ' (already used this turn)');
+                    opt.textContent = action.label + weaponAmmoText(action) + (action.available ? '' : ` (${action.reason || 'already used this turn'})`);
                     opt.disabled = !action.available;
                     weaponSelect.appendChild(opt);
                 });
@@ -3538,7 +4069,8 @@
             if (resData.possible) {
                 lblOdds.innerText = `${resData.needed_roll}+`;
                 lblOdds.style.color = '#00ff00';
-                lblNotes.innerText = `Modified Target on 2D6. Distance: ${resData.distance_inches}" (${resData.arc_facing} Arc).`;
+                lblNotes.innerText = `Modified Target on 2D6. Distance: ${resData.distance_inches}" (${resData.arc_facing} Arc).`
+                                     + (resData.breakdown_text ? `\n${resData.breakdown_text}` : '');
             } else {
                 lblOdds.innerText = "IMPOSSIBLE";
                 lblOdds.style.color = '#ff3333';
@@ -3660,7 +4192,7 @@
                 crewGroup.innerHTML = data.crew.map((c, idx) => `
                     <label>
                         <input type="radio" name="firingCrew" value="${c.id}" ${c.available ? '' : 'disabled'}>
-                        <span>${c.title}${c.available ? '' : ' (already fired this turn)'}</span>
+                        <span>${c.title}${c.condition && c.condition !== 'ok' ? ` [${c.condition}]` : ''}${c.available ? '' : ` (${c.reason || 'already fired this turn'})`}</span>
                     </label>
                 `).join('');
             }
@@ -3687,9 +4219,14 @@
                                 value="${w.id}" 
                                 data-count="${entryCount}" 
                                 ${w.available ? '' : 'disabled'}>
-                            <span>${w.label}${w.available ? '' : ' (already used this turn)'}</span>
+                            <span>${w.label}${weaponAmmoText(w)}${w.automatic ? ' [AUTOMATIC]' : ''}${w.available ? '' : ` (${w.reason || 'already used this turn'})`}</span>
                             <span class="weapon-to-hit-suffix" data-tohit-for="${w.id}"></span>
-                        </label>
+                        </label>${(w.loads && w.loads.length > 1) ? `
+                        <div style="margin:0 0 6px 28px;">Ammo:
+                            <select class="firing-ammo-select" data-ammo-for="${w.id}">
+                                ${w.loads.map(l => `<option value="${l.name}" ${l.name === w.loaded ? 'selected' : ''} ${l.shots > 0 ? '' : 'disabled'}>${l.name} - ${l.shots} left</option>`).join('')}
+                            </select>
+                        </div>` : ''}
                     `;
                 }).join('');
             }
@@ -3707,7 +4244,7 @@
                 targetHtml += data.targets.map((t) => `
                     <label>
                         <input type="radio" name="firingTarget" value="${t.owner}">
-                        <span>${t.owner}${t.car_image_name ? ' (' + t.car_image_name + ')' : ''}</span>
+                        <span>${t.label || (t.owner + (t.car_image_name ? ' (' + t.car_image_name + ')' : ''))}</span>
                         <span class="target-to-hit-suffix" data-tohit-for-target="${t.owner}"></span>
                     </label>
                 `).join('');
@@ -3718,6 +4255,65 @@
             targetGroup.addEventListener('change', updateFiringWeaponToHitOdds);
             crewGroup.addEventListener('change', updateFiringTargetToHitOdds);
             weaponGroup.addEventListener('change', updateFiringTargetToHitOdds);
+            targetGroup.addEventListener('change', refreshFiringExtras);
+            weaponGroup.addEventListener('change', refreshFiringExtras);
+            document.getElementById('firingTargetPart').innerHTML = '<option value="body">Vehicle</option>';
+            refreshFiringExtras();
+        }
+
+        // What part of the target is aimed at (a tire, the turret, a trike's top, a cycle's rider): 'body' for the vehicle itself
+        function currentTargetPart() {
+            const sel = document.getElementById('firingTargetPart');
+            return (sel && sel.closest('#firingPartField').style.display !== 'none' && sel.value) || 'body';
+        }
+
+        function onFiringPartChange() {
+            updateFiringWeaponToHitOdds();
+            updateFiringTargetToHitOdds();
+        }
+
+        // The "Aim at" list (from the server, for this weapon and target) and the automatic-fire toggle for the chosen weapon
+        async function refreshFiringExtras() {
+            const weaponInput = document.querySelector('input[name="firingWeapon"]:checked');
+            const targetInput = document.querySelector('input[name="firingTarget"]:checked');
+            const w = firingDialogData && weaponInput ? (firingDialogData.weapons || []).find(x => x.id === weaponInput.value) : null;
+
+            const autoField = document.getElementById('firingAutoField');
+            const autoBox = document.getElementById('firingAutoToggle');
+            autoBox.checked = false;
+            if (w && w.auto_ok) {
+                document.getElementById('firingAutoLabel').textContent = w.automatic
+                    ? 'Take this weapon off automatic (uses this firing action)'
+                    : 'Put this weapon on automatic: it fires straight out from its side at the end of every turn (uses this firing action)';
+                autoField.style.display = '';
+            } else {
+                autoField.style.display = 'none';
+            }
+
+            const partField = document.getElementById('firingPartField');
+            const sel = document.getElementById('firingTargetPart');
+            const targetOwner = targetInput ? targetInput.value : '';
+            if (!w || !targetOwner || weaponNeedsNoToHit(w) || w.automatic) {
+                partField.style.display = 'none';
+                sel.innerHTML = '<option value="body">Vehicle</option>';
+                return;
+            }
+            try {
+                const response = await fetch('/api/calculate_live_to_hit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ game_id: navState.gameId, weapon_id: w.id, target_owner: targetOwner, want_parts: true }),
+                });
+                const result = await response.json();
+                const parts = result.target_parts || [{ id: 'body', label: 'Vehicle', modifier: 0 }];
+                const before = sel.value;
+                sel.innerHTML = parts.map(p => `<option value="${p.id}">${p.label}${p.modifier ? ` (${p.modifier > 0 ? '+' : ''}${p.modifier})` : ''}</option>`).join('');
+                if (parts.some(p => p.id === before)) sel.value = before;
+                partField.style.display = parts.length > 1 ? '' : 'none';
+            } catch (err) {
+                console.error('Error loading target parts:', err);
+                partField.style.display = 'none';
+            }
         }
 
         // NEW: fetches /api/calculate_live_to_hit for every target given
@@ -3765,9 +4361,11 @@
                             weapon_id: weaponInput.value,
                             target_owner: t.owner,
                             crew_id: crewInput.value,
+                            target_part: currentTargetPart(),
                         }),
                     });
                     const result = await response.json();
+                    span.title = result.breakdown_text || '';          // hover: the base to-hit and every modifier
                     if (result.possible) {
                         span.textContent = ` — Target: ${result.needed_roll}+ (${result.arc_facing} arc, ${result.distance_inches}")`;
                         span.classList.remove('impossible');
@@ -3855,9 +4453,11 @@
                             weapon_id: w.id,
                             target_owner: targetOwner,
                             crew_id: crewInput.value,
+                            target_part: currentTargetPart(),
                         }),
                     });
                     const result = await response.json();
+                    span.title = result.breakdown_text || '';          // hover: the base to-hit and every modifier
                     if (result.possible) {
                         span.textContent = ` — Target: ${result.needed_roll}+ (${result.arc_facing} arc, ${result.distance_inches}")`;
                         span.classList.remove('impossible');
@@ -3903,8 +4503,12 @@
     
                 // 2. Safely parse out internal tokens/brackets so you have a clean string (e.g., "Oil Slick")
                 const realWeaponName = weaponLabelText.split('(')[0].replace('Weapon:', '').replace('--', '').trim();
-                // harvests whatever word is trapped inside the ( ) brackets
-                const facingDirection = (weaponLabelText.match(/\(([^)]+)\)/) || ["", ""])[1].trim();
+                // the facing is the last ( ) group before the ammo text: "Weapon: Minedropper (1 of 2) (Back) [5 shots]"
+                const parenGroups = [...weaponLabelText.split('[')[0].matchAll(/\(([^)]+)\)/g)];
+                const facingDirection = parenGroups.length ? parenGroups[parenGroups.length - 1][1].trim() : '';
+                // mixed ammunition (spider mines in a Spear 1000): the load picked under the weapon
+                const ammoSelect = document.querySelector(`.firing-ammo-select[data-ammo-for="${weaponId}"]`);
+                const ammoChoice = ammoSelect ? ammoSelect.value : null;
    
 
                 // ─── ADD THIS DROPPED WEAPON INTERCEPT BLOCK ───
@@ -3919,8 +4523,12 @@
                                                'SmokeScreen', 
                                                'Spike Dropper', 
                                                'Sticky Foam Sprayer', 
-                                               'Tear Gas Dispenser'];
-                const isDroppedWeapon = droppedWeaponKeywords.some(keyword => realWeaponName.includes(keyword));
+                                               'Tear Gas Dispenser',
+                                               'Smokescreen', 'Junk Dropper', 'Spikedropper', 'Mine', 'Flame Cloud', 'Paint Spray',
+                                               'Spear 1000'];
+                const autoToggle = document.getElementById('firingAutoToggle');
+                const togglingAuto = autoToggle && autoToggle.checked && document.getElementById('firingAutoField').style.display !== 'none';
+                const isDroppedWeapon = !togglingAuto && droppedWeaponKeywords.some(keyword => realWeaponName.includes(keyword));
                 console.log("confirmFiringActionDialog: isDroppedWeapon: " , isDroppedWeapon);
                 console.log("confirmFiringActionDialog: weaponId: " , weaponId);
                 console.log("confirmFiringActionDialog: weaponLabelText: " , weaponLabelText);
@@ -3933,7 +4541,7 @@
                         alert("Please select an operational crew member first.");
                         return;
                     }
-                    handleDroppedWeaponDeployment(realWeaponName, facingDirection, droppedCrewId, weaponId);
+                    handleDroppedWeaponDeployment(realWeaponName, facingDirection, droppedCrewId, weaponId, ammoChoice);
                     closeFiringActionDialog();
                     return;
                 }
@@ -3977,33 +4585,183 @@
 
             const targetId = document.querySelector('input[name="firingTarget"]:checked')?.value;
 
-            //try {
-            //    const response = await fetch('/api/game/confirm_firing_action', {
-            //                method: 'POST',
-            //                headers: { 'Content-Type': 'application/json' },
-            //                body: JSON.stringify({
-            //                game_id: targetGameId,
-            //                crew_id: crewId,
-            //                weapon_id: weaponId,
-            //                target_owner: targetId || ""
-            //            })
-            //        });
-
-            //        if (response.ok) {
-            //            closeFiringActionDialog();
-            //            if (typeof loadGameFileList === "function") {
-            //                loadGameFileList(targetGameId);
-            //            }
-            //            console.log("Attack registration finalized.");
-            //        } else {
-            //            const err = await response.json();
-            //    alert(`Combat confirmation failed: ${err.error}`);
-            //        }
-            //    } catch (err) {
-            //        console.error("Network crash committing raw active combat actions:", err);
-            //    }
+            const errBox = document.getElementById('firingActionError');
+            const confirmBtn = document.getElementById('firingActionConfirmBtn');
+            const showError = msg => {
+                if (errBox) { errBox.textContent = msg; errBox.style.display = 'block'; } else { alert(msg); }
+            };
+            if (errBox) errBox.style.display = 'none';
+            if (confirmBtn) confirmBtn.disabled = true;          // no double submits while the request is out
+            try {
+                const response = await fetch('/api/game/confirm_firing_action', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(Object.assign({
+                        game_id: targetGameId,
+                        crew_id: crewId,
+                        weapon_id: weaponId,
+                        target_owner: targetId || "",
+                        target_part: currentTargetPart()
+                    }, autoToggleRequest(weaponId)))
+                });
+                const result = await response.json().catch(() => ({}));
+                if (response.ok) {
+                    console.log("[FIRE] " + (result.message || "Attack registered."));
+                    closeFiringActionDialog();
+                    if (typeof loadGameFileList === "function") {
+                        loadGameFileList(targetGameId);
+                    }
+                } else {
+                    showError(`Firing action rejected: ${result.error || response.statusText}`);
+                }
+            } catch (err) {
+                console.error("Network error confirming the firing action:", err);
+                showError("A network error occurred; the firing action was not sent.");
+            } finally {
+                if (confirmBtn) confirmBtn.disabled = false;
+            }
         }
         
+        // {automatic: 'on' | 'off'} when the automatic box is ticked for the chosen weapon, else {}
+        function autoToggleRequest(weaponId) {
+            const box = document.getElementById('firingAutoToggle');
+            if (!box || !box.checked || document.getElementById('firingAutoField').style.display === 'none') return {};
+            const w = (firingDialogData && firingDialogData.weapons || []).find(x => x.id === weaponId);
+            return { automatic: w && w.automatic ? 'off' : 'on', target_owner: '' };
+        }
+
+        // ── Game conditions: weather, road surface and light (only the game's creator may change them) ──
+        async function openConditionsDialog() {
+            const gid = navState.gameId;
+            if (!gid) return;
+            const res = await fetch(`/api/game/conditions?game_id=${encodeURIComponent(gid)}`);
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) { alert(data.error || 'Could not load the game conditions.'); return; }
+            const fill = (id, opts, cur) => {
+                document.getElementById(id).innerHTML = opts.map(o => `<option value="${o}" ${o === cur ? 'selected' : ''}>${o}</option>`).join('');
+            };
+            fill('condWeather', data.options.weather, data.conditions.weather);
+            fill('condSurface', data.options.surface, data.conditions.surface);
+            fill('condLight', data.options.light, data.conditions.light);
+            document.getElementById('condDescription').textContent = data.description || '';
+            document.getElementById('condError').style.display = 'none';
+            document.getElementById('conditionsModal').classList.add('active');
+        }
+
+        async function saveConditions() {
+            const body = { game_id: navState.gameId, weather: document.getElementById('condWeather').value,
+                           surface: document.getElementById('condSurface').value, light: document.getElementById('condLight').value };
+            const res = await fetch('/api/game/conditions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            const data = await res.json().catch(() => ({}));
+            const err = document.getElementById('condError');
+            if (!res.ok) { err.textContent = data.error || 'Could not save.'; err.style.display = 'block'; return; }
+            document.getElementById('condDescription').textContent = data.description || '';
+            err.style.display = 'none';
+        }
+
+        // ── Crew on foot (pedestrians.py): get out, move a square a phase, drop prone / stand, get back in, fire a hand weapon ──
+        let pedState = null;
+        function pedEsc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+        async function openPedestrianDialog() {
+            if (!navState.gameId) return;
+            document.getElementById('pedMessage').textContent = '';
+            await loadPedestrianDialog();
+            document.getElementById('pedestrianModal').classList.add('active');
+        }
+
+        function pedButton(label, body, confirmText) {
+            // the action is kept in a data attribute (JSON) so no quoting goes wrong inside onclick
+            const b = pedEsc(JSON.stringify(body));
+            const c = confirmText ? ` data-confirm="${pedEsc(confirmText)}"` : '';
+            return `<button class="app-btn" style="padding:2px 6px;" data-ped='${b}'${c} onclick="pedButtonClick(this)">${pedEsc(label)}</button>`;
+        }
+
+        function pedButtonClick(el) {
+            const body = JSON.parse(el.getAttribute('data-ped'));
+            if (body.action === 'get_out') {
+                const sel = document.getElementById(`pedWeapon_${body.crew_id}`);
+                body.weapon = sel ? sel.value : '';
+            }
+            if (body.action === 'fire') {
+                const sel = document.getElementById(`pedTarget_${body.ped_id}`);
+                body.target = sel ? sel.value : '';
+            }
+            pedAction(body, el.getAttribute('data-confirm'));
+        }
+
+        async function loadPedestrianDialog() {
+            const res = await fetch(`/api/game/pedestrians/${encodeURIComponent(navState.gameId)}`);
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) { document.getElementById('pedMessage').textContent = data.error || 'Could not load.'; return; }
+            pedState = data;
+            document.getElementById('pedPhase').textContent =
+                `Turn ${data.turn}, phase ${data.phase} (${data.combat ? 'combat: pedestrians may fire' : 'movement'}). Your vehicle: ${data.car_speed} mph. `
+                + 'A pedestrian moves 1/4" once a phase, fires once a turn, and cannot move after firing.';
+            const wopts = data.weapons.map(w => `<option value="${pedEsc(w.code)}">${pedEsc(w.name)} (to-hit ${w.to_hit}, ${pedEsc(w.damage)}, ${w.shots} shots)</option>`).join('');
+            const inside = data.inside.map(c => {
+                const jumpText = c.jump ? `Jump from the vehicle at ${data.car_speed} mph? He takes damage as if hit at ${Math.max(0, data.car_speed - 10)} mph.` : null;
+                return `<div style="margin:4px 0;"><b>${pedEsc(c.title)}</b> (${pedEsc(c.condition)})
+                    ${c.can_get_out ? `<select id="pedWeapon_${pedEsc(c.crew_id)}">${wopts}</select>
+                    ${pedButton(c.jump ? 'Jump out' : 'Get out', {action: 'get_out', crew_id: c.crew_id}, jumpText)}` : ''}</div>`;
+            }).join('');
+            document.getElementById('pedInside').innerHTML = data.inside.length ? `<h3 style="margin:6px 0;">In the vehicle</h3>${inside}` : '';
+            const dirs = [['NW', 'N', 'NE'], ['W', '', 'E'], ['SW', 'S', 'SE']];
+            const topts = data.targets.map(t => `<option value="${pedEsc(t.id)}">${pedEsc(t.label)}</option>`).join('');
+            const list = data.pedestrians.map(p => {
+                const grid = dirs.map(row => row.map(d => d ? pedButton(d, {action: 'step', ped_id: p.id, dir: d})
+                                                            : '<span style="display:inline-block; width:34px;"></span>').join(' ')).join('<br>');
+                const status = [p.condition, p.prone ? (p.fallen ? 'fallen' : 'prone') : 'standing', `${p.dp} DP`]
+                    .concat(p.body_armor ? [`body armor ${p.body_armor}`] : []).concat(p.impact_armor ? [`impact armor ${p.impact_armor}`] : [])
+                    .concat(p.act_turn > data.turn ? [`acts from turn ${p.act_turn}`] : [])
+                    .concat(p.stepped_this_phase ? ['moved this phase'] : []).concat(p.fired_this_turn ? ['fired this turn'] : [])
+                    .concat(p.door_open ? ['opening the door'] : []).join(', ');
+                return `<div style="border-top:1px solid #ccc; padding:6px 0;">
+                    <b>${pedEsc(p.title)}</b> at (${p.x}", ${p.y}") - ${pedEsc(status)}<br>
+                    ${pedEsc(p.weapon || 'no weapon')}${p.weapon ? `, ${p.shots} shots left` : ''}
+                    <div style="display:flex; gap:16px; margin-top:4px;">
+                        <div>${grid}</div>
+                        <div>
+                            ${pedButton('Drop prone', {action: 'prone', ped_id: p.id})}
+                            ${pedButton('Stand up', {action: 'stand', ped_id: p.id})}
+                            ${p.beside_car ? pedButton(p.door_open ? 'Get in' : 'Open door', {action: 'get_in', ped_id: p.id}) : ''}
+                            <div style="margin-top:6px;">
+                                <select id="pedTarget_${pedEsc(p.id)}" onchange="pedToHit(this.id.slice(10))">${topts}</select>
+                                ${data.combat && data.targets.length ? pedButton('Fire', {action: 'fire', ped_id: p.id}) : ''}
+                                <div id="pedToHit_${pedEsc(p.id)}" style="font-size:12px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+            document.getElementById('pedList').innerHTML = data.pedestrians.length ? `<h3 style="margin:6px 0;">On foot</h3>${list}` : '';
+            if (data.targets.length) data.pedestrians.forEach(p => pedToHit(p.id));
+        }
+
+        async function pedToHit(pid) {
+            const sel = document.getElementById(`pedTarget_${pid}`);
+            const out = document.getElementById(`pedToHit_${pid}`);
+            if (!sel || !out || !sel.value) return;
+            const res = await fetch('/api/game/pedestrian', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ game_id: navState.gameId, action: 'to_hit', ped_id: pid, target: sel.value }) });
+            const r = await res.json().catch(() => ({}));
+            out.textContent = r.possible ? `Needs ${r.needed_roll}+ (${r.distance_inches}")` : (r.reason || 'Not possible');
+            out.title = r.breakdown_text || '';
+        }
+
+        async function pedAction(body, confirmText) {
+            if (confirmText && !confirm(confirmText)) return;
+            body.game_id = navState.gameId;
+            const res = await fetch('/api/game/pedestrian', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            const r = await res.json().catch(() => ({}));
+            const msg = document.getElementById('pedMessage');
+            msg.textContent = res.ok ? ((r.captions || []).join('\n') || 'Done.') : (r.error || 'That did not work.');
+            const keep = msg.textContent;
+            await loadPedestrianDialog();
+            msg.textContent = keep;
+            if (res.ok && mapState.filename && navState.gameId) showMapPreview(mapState.filename, true, navState.gameId);
+        }
+
         function closeFiringActionDialog() {
             document.getElementById('firingActionModal').classList.remove('active');
             firingDialogData = null;
@@ -4104,32 +4862,48 @@
         };
 
         /**
-         * Core Function: Erases old dice, builds the exact count needed, 
-         * scales them up from the center, and tumbles them to land cleanly.
+         * Core Function: Erases old dice, builds the exact count needed, scales them up from the center, and tumbles them to land cleanly.
+         * Call it as rollDice([3, 5, 1]) or rollDice([3, 5, 1], 'caption text'). Up to 6 dice are shown at full size; more are shrunk to fit
+         * the pop-up (35 dice come out at about 0.4 size). Needs the page's own diceDismissalTimer and targetRotations.
          * @param {Array<number>} targetValues - Array of numbers
+         * @param {string} [caption] - optional line of text under the dice
          */
-        function rollDice(targetValues) {
+        function rollDice(targetValues, caption) {
             const modal = document.getElementById('diceRollModal');
             const container = document.getElementById('dice-container');
-            
             if (!modal || !container) return;
-            
-            // 🌟 THE FIX: If an automatic dismissal timer is already counting down from a previous loop, 
-            // kill it instantly so it doesn't close our upcoming 2nd or 3rd dice window!
+
+            // If an automatic dismissal timer is still counting down from a previous roll, stop it so it cannot close this one.
             if (diceDismissalTimer) {
                 clearTimeout(diceDismissalTimer);
                 diceDismissalTimer = null;
             }
 
-            container.innerHTML = ''; // Wipe previous dice structures
-            modal.style.display = 'flex'; // 🌟 Open the floating pop-up window
-        
-            targetValues.forEach((value) => {
-                if (value < 1 || value > 6) return;
-        
+            const dice = targetValues.filter((v) => v >= 1 && v <= 6);
+            const k = dice.length <= 6 ? 1 : Math.max(0.25, Math.min(1, Math.sqrt(6 / dice.length)));   // size of each die, 1 = full size
+
+            container.innerHTML = '';                                   // wipe the previous dice
+            container.style.gap = k < 1 ? (40 * k) + 'px' : '';
+            container.style.width = k < 1 ? '95%' : '';
+            container.style.padding = k < 1 ? '8px' : '';
+            container.style.minHeight = k < 1 ? '0' : '';
+
+            let cap = document.getElementById('dice-caption');           // a line of text under the dice
+            if (!cap) {
+                cap = document.createElement('div');
+                cap.id = 'dice-caption';
+                cap.style.cssText = 'color:#ffffff; font-family:monospace; font-size:16px; margin-top:8px;';
+                if (container.parentNode) container.parentNode.appendChild(cap);
+            }
+            cap.textContent = caption || '';
+
+            modal.style.display = 'flex';                               // open the floating window
+
+            dice.forEach((value) => {
                 const scene = document.createElement('div');
                 scene.className = 'dice-scene';
-        
+                if (k < 1) scene.style.margin = (-50 * (1 - k)) + 'px';   // a smaller die takes up less room, not just looks smaller
+
                 const cube = document.createElement('div');
                 cube.className = 'cube';
                 cube.innerHTML = `
@@ -4140,29 +4914,86 @@
                     <div class="cube__face cube__face--2"><span class="pip"></span><span class="pip"></span></div>
                     <div class="cube__face cube__face--5"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
                 `;
-        
                 scene.appendChild(cube);
                 container.appendChild(scene);
-        
-                // Chaotic rotational math properties
+
                 const extraSpinsX = (Math.floor(Math.random() * 3) + 3) * 360;
                 const extraSpinsY = (Math.floor(Math.random() * 3) + 3) * 360;
                 const finalX = targetRotations[value].x + extraSpinsX;
                 const finalY = targetRotations[value].y + extraSpinsY;
-        
+
                 setTimeout(() => {
                     scene.classList.add('animate-in');
+                    if (k < 1) scene.style.transform = 'scale(' + k + ')';   // the stylesheet scales a die up to 1; shrink it to k instead
                     cube.style.transform = `rotateX(${finalX}deg) rotateY(${finalY}deg)`;
                 }, 50);
             });
-        
-            // 🌟 AUTOMATIC DISMISSAL: Clears the pop-up 4.5 seconds after tumbling completes
-            // 🌟 THE FIX: Store this timer handle in our global variable so it can be intercepted and cleared if needed
+
+            // Close the window by itself once the dice have landed (a little longer when there is a caption to read).
             diceDismissalTimer = setTimeout(() => {
                 modal.style.display = 'none';
-                container.innerHTML = ''; 
-                diceDismissalTimer = null; // Reset the tracker
-            }, 4500);
+                container.innerHTML = '';
+                container.style.gap = container.style.width = container.style.padding = container.style.minHeight = '';
+                cap.textContent = '';
+                diceDismissalTimer = null;
+            }, caption ? 6000 : 4500);
+        }
+
+
+        /* Shows each collision roll the server reports exactly once, one after another. */
+        let seenCollisionRolls = null;          // ids already shown; null until the first poll after the page loads
+        let collisionRollQueue = [];
+        let collisionRollBusy = false;
+        let seenCollisionRollsGame = null;      // the game the ids above belong to: roll ids are only unique within one game
+
+        function showCollisionRolls(rolls) {
+            if (!Array.isArray(rolls)) return;
+            if (navState.gameId !== seenCollisionRollsGame) {          // switched to another game: start its list fresh
+                seenCollisionRollsGame = navState.gameId;
+                seenCollisionRolls = null;
+                collisionRollQueue = [];
+            }
+            if (seenCollisionRolls === null) {                         // first poll after a (re)load: remember what already happened, replay nothing ...
+                seenCollisionRolls = new Set(rolls.map((r) => r.id));
+                // ... except the reflex rolls at the start of the game, which each player sees once even if they open the game later
+                rolls.forEach((r) => {
+                    const key = `reflexSeen:${navState.gameId}:${r.id}`;
+                    if (r.kind === 'reflex' && !localStorage.getItem(key)) {
+                        localStorage.setItem(key, '1');
+                        collisionRollQueue.push(r);
+                    }
+                });
+                playNextCollisionRoll();
+                return;
+            }
+            rolls.forEach((r) => {
+                if (!seenCollisionRolls.has(r.id)) {
+                    seenCollisionRolls.add(r.id);
+                    if (r.kind === 'reflex') localStorage.setItem(`reflexSeen:${navState.gameId}:${r.id}`, '1');
+                    collisionRollQueue.push(r);
+                    console.log(`[DICE] queued ${r.id} (${(r.rolls || []).length} dice): ${r.caption}` +
+                                (document.hidden ? ' - window hidden, will play when it is visible' : ''));
+                }
+            });
+            playNextCollisionRoll();
+        }
+
+        // A hidden page (background tab, minimized, or a window fully covered by another) does not draw the animation,
+        // so a roll played then would be lost. Hold the queue until the page can be seen again.
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) playNextCollisionRoll();
+        });
+
+        function playNextCollisionRoll() {
+            if (collisionRollBusy || collisionRollQueue.length === 0) return;
+            if (document.hidden) return;                               // wait for the visibilitychange listener above
+            collisionRollBusy = true;
+            const r = collisionRollQueue.shift();
+            rollDice(r.rolls, r.caption);
+            setTimeout(() => {                                         // wait for this roll's window to close before the next
+                collisionRollBusy = false;
+                playNextCollisionRoll();
+            }, 6300);
         }
         
         function updateMinSpeedConstraint(val) {
@@ -4206,7 +5037,8 @@
             // Parse values cleanly as numbers to prevent string concatenation math bugs
             const topSpeed = parseInt(payload.top_speed) || 90;
             const currentSpeed = parseInt(payload.current_speed) || 0;
-            const maxAccel = parseInt(payload.max_accel) || 5;
+            const maxAccelRaw = parseInt(payload.max_accel, 10);
+            const maxAccel = Number.isFinite(maxAccelRaw) ? maxAccelRaw : 5;     // 0 is real: a dead engine cannot accelerate
             
             if (topSpeedLabel) topSpeedLabel.textContent = topSpeed;         // Dutifully prints 90
             if (currentSpeedLabel) currentSpeedLabel.textContent = currentSpeed; 
@@ -4219,6 +5051,19 @@
                 return;
             }
             optionsGroup.innerHTML = '';
+            // High-torque motors: a checkbox that redraws the choices with the motors on (+5 acceleration, top speed x 3/4) or off
+            if (payload.htm_available) {
+                const htmLabel = document.createElement('label');
+                htmLabel.style.cssText = 'display:flex; gap:8px; align-items:center; margin-bottom:6px;';
+                htmLabel.innerHTML = `<input type="checkbox" id="htmEngage" ${payload.htm ? 'checked' : ''}>
+                    <span>High-torque motors engaged (acceleration ${payload.max_accel_on}, top speed ${payload.top_speed_on})</span>`;
+                optionsGroup.appendChild(htmLabel);
+                htmLabel.querySelector('input').addEventListener('change', (e) => {
+                    const on = e.target.checked;
+                    openNewTurnSpeedDialog(Object.assign({}, payload, { htm: on,
+                        top_speed: on ? payload.top_speed_on : payload.top_speed_off, max_accel: on ? payload.max_accel_on : payload.max_accel_off }));
+                });
+            }
             
             // 3. Automatically compile legally compliant speed choices
             // Car Wars standard rules permit deceleration up to 20 or 30 MPH via braking,
@@ -4241,46 +5086,82 @@
             for (let change = -5; change >= -45; change -= 5) {
                     possibleChanges.push(change);
             }
+            // Reverse (rulebook p.11): from a standstill the car may start backwards, up to 1/5 of its top speed
+            if (payload.can_reverse) {
+                const rTop = parseInt(payload.reverse_top, 10) || 0;
+                for (let change = 5; change <= Math.min(maxAccel, rTop); change += 5) possibleChanges.push(`R${change}`);
+            }
             
             
             
+            // A dead engine (rulebook p.68): no acceleration, and the car must slow at least 5 mph a turn - harder braking is the
+            // driver's choice. max_change is the largest change allowed (-5, or less at under 5 mph).
+            const maxChange = (payload.max_change !== undefined && payload.max_change !== null) ? parseInt(payload.max_change, 10) : null;
+            if (maxChange !== null) {
+                const keep = possibleChanges.filter(c => typeof c === 'number' && c <= maxChange && currentSpeed + c >= 0);
+                possibleChanges.length = 0;
+                possibleChanges.push(...keep);
+                if (!possibleChanges.length) possibleChanges.push(maxChange);
+                const why = document.createElement('div');
+                why.style.cssText = 'color:#ffaa33; font-weight:bold; margin-bottom:6px;';
+                why.textContent = payload.max_change_reason || 'Engine dead: the car must slow down';
+                optionsGroup.appendChild(why);
+            }
+
             // Sort options sequentially from heavy braking up to maximum acceleration
             //possibleChanges.sort((a, b) => a - b);
             
+            // A car that is spinning, rolling, wrecked or has no tires on two corners has no choice: one forced option
+            const forcedChange = (payload.forced_change !== undefined && payload.forced_change !== null) ? parseInt(payload.forced_change, 10) : null;
+            if (forcedChange !== null) {
+                possibleChanges.length = 0;
+                possibleChanges.push(forcedChange);
+                const why = document.createElement('div');
+                why.style.cssText = 'color:#ff6666; font-weight:bold; margin-bottom:6px;';
+                why.textContent = `No choice this turn - ${payload.forced_reason || 'forced by a crash'}`;
+                optionsGroup.appendChild(why);
+            }
+
             // 4. Inject the interactive Radio Button elements dynamically into your DOM template
             possibleChanges.forEach((change, index) => {
-                const newSpeed = currentSpeed + change;
-                    
+                const isReverseStart = typeof change === 'string';
+                const newSpeed = currentSpeed + (isReverseStart ? parseInt(change.slice(1), 10) : change);
+                const dirWord = payload.reverse ? ' in reverse' : '';
+
                 // Define clean user interface string nomenclature matching telemetry parameters
-                let labelText = `Maintain Speed — ${currentSpeed} MPH`;
-                if (change > 0) {
-                    labelText = `Accelerate +${change} MPH — (New Speed: ${newSpeed} MPH)`;
+                let labelText = `Maintain Speed — ${currentSpeed} MPH${dirWord}`;
+                if (isReverseStart) {
+                    labelText = `Start in REVERSE — (New Speed: ${newSpeed} MPH backwards)`;
+                } else if (change > 0 && payload.can_forward) {
+                    labelText = `Start FORWARD +${change} MPH — (New Speed: ${newSpeed} MPH)`;
+                } else if (change > 0) {
+                    labelText = `Accelerate +${change} MPH — (New Speed: ${newSpeed} MPH${dirWord})`;
                 } else if (change < 0) {
-                    labelText = `Brake/Decelerate ${change} MPH — (New Speed: ${newSpeed} MPH)`;
+                    labelText = `Brake/Decelerate ${change} MPH — (New Speed: ${newSpeed} MPH${dirWord})`;
                 }
 
                 //add text for D hazards and tire damage
-                switch (change) {
+                if (forcedChange === null) switch (change) {
                     case -15:
-                        labelText = labelText + ' D1 manuever';
+                        labelText = labelText + ' D1 maneuver';
                         break;
                     case -20:
-                        labelText = labelText + ' D2 manuever';
+                        labelText = labelText + ' D2 maneuver';
                         break;
                     case -25:
-                        labelText = labelText + ' D3 manuever';
+                        labelText = labelText + ' D3 maneuver';
                         break;
                     case -30:
-                        labelText = labelText + ' D5 manuever';
+                        labelText = labelText + ' D5 maneuver';
                         break;
                     case -35:
-                        labelText = labelText + ' D7 manuever 2 hits to tires';
+                        labelText = labelText + ' D7 maneuver 2 hits to tires';
                         break;
                     case -40:
-                        labelText = labelText + ' D9 manuever 1D6 hits to tires';
+                        labelText = labelText + ' D9 maneuver 1D6 hits to tires';
                         break;
                     case -45:
-                        labelText = labelText + ' D11 manuever 1D6+3 hits to tires';
+                        labelText = labelText + ' D11 maneuver 1D6+3 hits to tires';
                         break;
                 }
 
@@ -4299,7 +5180,7 @@
                 radioInput.style.cursor = 'pointer';
             
                 // Automatically default check the middle-ground "Maintain Speed" choice to ensure safety
-                if (change === 0) {
+                if (change === 0 || forcedChange !== null || (maxChange !== null && change === possibleChanges[0])) {
                     radioInput.checked = true;
                 }
             
@@ -4326,7 +5207,7 @@
                 return;
             }
             
-            const speedChange = parseInt(selectedChoice.value, 10);
+            const speedChange = String(selectedChoice.value).startsWith('R') ? selectedChoice.value : parseInt(selectedChoice.value, 10);
             const targetGameId = currentGameId || (typeof navState !== 'undefined' ? navState.gameId : null);
             
             try {
@@ -4335,7 +5216,8 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         game_id: targetGameId,
-                        speed_change: speedChange
+                        speed_change: speedChange,
+                        htm: document.getElementById('htmEngage') ? document.getElementById('htmEngage').checked : null
                     })
                 });
                 
@@ -4434,7 +5316,7 @@
             }
         }
 
-        async function handleDroppedWeaponDeployment(weaponName, facingDirection, crewId, weaponId) {
+        async function handleDroppedWeaponDeployment(weaponName, facingDirection, crewId, weaponId, ammo = null) {
             if (!navState.gameId) {
                 console.error("No active Game ID found for deployment.");
                 return;
@@ -4452,13 +5334,14 @@
                         weapon_name: weaponName,
                         facing: facingDirection,
                         crew_id: crewId,
-                        weapon_id: weaponId
+                        weapon_id: weaponId,
+                        ammo: ammo
                     })
                 });
         
                 if (response.ok) {
                     const result = await response.json();
-                    alert(`Successfully deployed ${weaponName}!`);
+                    alert(`Successfully deployed ${result.dropped || weaponName}!`);
                     
                     // Force the map canvas engine to refresh and draw the newly added asset object
                     if (result.game_file) {

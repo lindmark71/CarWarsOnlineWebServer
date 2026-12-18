@@ -246,7 +246,26 @@ def get_phase_movement(speed: int, phase: int) -> float:
     phase_key = f'p{phase}'
     return float(row.get(phase_key, 0.0))
 
-def build_movement_queue(players: list, phase: int) -> dict:
+def reflex_totals(game_dir: str) -> dict:
+    """{position number (str): this turn's reflex roll total} from the player snapshots, for breaking ties between cars of the
+    same speed."""
+    import os
+    import re
+    from damage_io import read_snapshot
+    out = {}
+    try:
+        for n in sorted(os.listdir(game_dir)):
+            m = re.match(r'^player_(\d+)_', n)
+            if m:
+                rec = read_snapshot(os.path.join(game_dir, n))[0]
+                if rec:
+                    out[m.group(1)] = int((rec.get('reflex_roll') or {}).get('total', 0) or 0)
+    except Exception:
+        pass
+    return out
+
+
+def build_movement_queue(players: list, phase: int, reflexes: dict = None) -> dict:
     """
     Build the compact movement queue structure for a phase.
     players: list of dicts, each with 'username', 'current speed'
@@ -284,8 +303,13 @@ def build_movement_queue(players: list, phase: int) -> dict:
             'done': False
         })
         
-    # Sort descending by speed
-    queue_players.sort(key=lambda p: p['speed'], reverse=True)
+    # Faster cars move first. Between cars of the same speed the driver with the faster reflexes chooses when to move (rulebook p.6):
+    # here he moves after the others, so he sees what they did. reflexes: {username or position number: reflex roll total}.
+    reflexes = reflexes or {}
+    pos = {p['username']: str(p.get('position_number', '')) for p in players}
+    def _reflex(q):
+        return int(reflexes.get(q['username'], reflexes.get(pos.get(q['username'], ''), 0)) or 0)
+    queue_players.sort(key=lambda p: (-p['speed'], _reflex(p)))
     
     # Seeds the subphase and initiative trackers directly into the core object payload
     return {

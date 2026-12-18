@@ -3,7 +3,7 @@ import json
 import os
 import re
 
-CREDENTIALS_FILE = './credentials.json'
+CREDENTIALS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'credentials.json')
 
 # ── Twilio Setup (for SMS) ────────────────────────────────────────────────────
 #

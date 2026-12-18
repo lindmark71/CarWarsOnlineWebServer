@@ -14,7 +14,7 @@ def get_db():
 
 # ── Games ─────────────────────────────────────────────────────────────────────
 def create_game(name, map_file, max_players, division, created_by, min_initial_speed, initial_speed,
-                auto_start=False):
+                auto_start=False, alt_burn_mods=False, action_time_limit_seconds=None):
     conn = get_db()
     try:
         # Check for an exact, case-sensitive match on the game name
@@ -30,8 +30,9 @@ def create_game(name, map_file, max_players, division, created_by, min_initial_s
         game_id = str(uuid.uuid4())
         conn.execute('''
                         INSERT INTO games (id, name, map, max_players, division,
-                        created_by, created_at, status, min_initial_speed, initial_speed, auto_start)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        created_by, created_at, status, min_initial_speed, initial_speed, auto_start, alt_burn_mods,
+                        action_time_limit_seconds)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ''', (
             game_id, 
             name, 
@@ -43,7 +44,9 @@ def create_game(name, map_file, max_players, division, created_by, min_initial_s
             'waiting',                   # 2nd Shifted Fix: Aligned to 
             min_initial_speed,
             initial_speed,               # 3rd Shifted Fix: Aligned to initial_speed
-            1 if auto_start else 0
+            1 if auto_start else 0,
+            1 if alt_burn_mods else 0,    # the Optional Fire Rules (burn mods) as well as the standard ones
+            action_time_limit_seconds     # seconds a player may take over an action before being skipped; None: no limit
         ))
         conn.commit()
         return game_id
@@ -512,12 +515,16 @@ def delete_starting_position_image(name: str):
 
 # ── Dropped Images ────────────────────────────────────────────────────────────────
 
-def register_dropped_image(name, owner, base64_data, is_private=False):
+def register_dropped_image(name, owner, base64_data, is_private=False, z_layer=None):
     """
     Store a dropped image as a base64 string in the database.
     name is the primary key — must be unique across all users.
+    z_layer: -1 drawn beneath the cars, 1 above them; by default clouds (smoke, flame, gas) go above and everything else beneath.
+    (owner and is_private are accepted for the callers; the table has no columns for them.)
     Returns True on success, False if name already exists.
     """
+    if z_layer is None:
+        z_layer = 1 if any(w in name.lower() for w in ('smoke', 'cloud', 'gas')) else -1
     conn = get_db()
     try:
         existing = conn.execute(
@@ -526,10 +533,9 @@ def register_dropped_image(name, owner, base64_data, is_private=False):
         if existing:
             return False
         conn.execute('''
-            INSERT INTO dropped_images (name, base64_data, uploaded_at)
-            VALUES (?, ?, ?, ?, ?)
-        ''', (name, base64_data, 1 if is_private else 0,
-              datetime.now().isoformat()))
+            INSERT INTO dropped_images (name, base64_data, uploaded_at, z_layer)
+            VALUES (?, ?, ?, ?)
+        ''', (name, base64_data, datetime.now().isoformat(), int(z_layer)))
         conn.commit()
         return True
     finally:
