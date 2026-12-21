@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Car Wars - Car Designer</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; background: #f0f0f0; margin: 0; color: #111; }
+
+        /* ── Top bar: the desktop designer's File and Help menus ── */
+        #topbar { position: sticky; top: 0; z-index: 50; background: #343a40; color: #fff; display: flex;
+                  align-items: center; gap: 6px; padding: 6px 12px; flex-wrap: wrap; }
+        #topbar h1 { font-size: 16px; margin: 0 14px 0 0; }
+        #topbar button, #topbar select { font-size: 12px; padding: 4px 10px; border: none; border-radius: 3px;
+                  background: #007bff; color: #fff; cursor: pointer; font-weight: bold; }
+        #topbar button:hover { background: #0056b3; }
+        #topbar select { background: #6c757d; }
+        #fileLabel { margin-left: 12px; color: #ffc107; font-weight: bold; }
+        #userLabel { margin-left: auto; color: #ccc; }
+        #busy { color: #8fd18f; margin-left: 8px; visibility: hidden; }
+        #notice { display: none; background: #fff3cd; color: #664d03; padding: 6px 14px; border-bottom: 1px solid #e0c97a; }
+        #notice.error { background: #f8d7da; color: #842029; border-color: #e3a4aa; }
+
+        /* ── The designer's own screen, drawn from its tkinter widgets ── */
+        #screen { padding: 10px 14px 60px; overflow-x: auto; }
+        .tk-grid { display: grid; column-gap: 4px; row-gap: 0; align-items: center; }
+        .tk-grid > * { margin: 1px 0; }
+        .tk-pack { display: flex; flex-direction: column; gap: 2px; }
+        .tk-pack.row { flex-direction: row; }
+        .tk-label { white-space: pre-wrap; padding: 1px 2px; }
+        .tk-button { font-size: 12px; padding: 1px 6px; border: 1px solid #999; border-radius: 2px; background: #e9e9e9; cursor: pointer; }
+        .tk-button:hover:not(:disabled) { filter: brightness(0.93); }
+        .tk-entry { font-size: 12px; padding: 1px 3px; border: 1px solid #999; text-align: center; }
+        .tk-entry.clickable { cursor: pointer; text-align: left; background: #fafafa; }
+        .tk-option { font-size: 12px; padding: 1px 2px; max-width: 420px; }
+        .tk-check { display: inline-flex; align-items: center; gap: 3px; cursor: pointer; white-space: nowrap; }
+        .tk-sep-h { border-top: 1px solid #888; width: 100%; align-self: start; }
+        .tk-sep-v { border-left: 1px solid #888; height: 100%; }
+
+        /* ── Pop-up windows (Links, Bumper Triggers) and messages ── */
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 100; display: flex;
+                   align-items: flex-start; justify-content: center; padding-top: 70px; }
+        .dialog { background: #fff; border-radius: 6px; box-shadow: 0 4px 20px rgba(0,0,0,0.35); min-width: 340px;
+                  max-width: 90vw; max-height: 80vh; display: flex; flex-direction: column; }
+        .dialog-head { background: #343a40; color: #fff; padding: 6px 10px; display: flex; justify-content: space-between;
+                       align-items: center; border-radius: 6px 6px 0 0; font-weight: bold; }
+        .dialog-head button { background: transparent; color: #fff; border: none; font-size: 16px; cursor: pointer; }
+        .dialog-body { padding: 10px 14px; overflow: auto; }
+        .dialog-body .tk-button { width: 100%; padding: 4px; margin-top: 6px; }
+        .msg-text { white-space: pre-wrap; line-height: 1.45; }
+        .dialog-foot { padding: 8px 14px; display: flex; gap: 8px; justify-content: flex-end; border-top: 1px solid #eee; }
+        .dialog-foot button { padding: 5px 16px; font-weight: bold; border: none; border-radius: 3px; cursor: pointer;
+                              background: #007bff; color: #fff; }
+        .dialog-foot button.secondary { background: #6c757d; }
+        .dialog-foot button.danger { background: #dc3545; }
+        .form-row { margin: 8px 0; }
+        .form-row input[type=text] { width: 100%; padding: 5px; font-size: 13px; }
+        .design-list { max-height: 50vh; overflow: auto; border: 1px solid #ccc; margin-top: 6px; }
+        .design-list div { padding: 4px 8px; cursor: pointer; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; gap: 12px; }
+        .design-list div:hover { background: #e7f1ff; }
+        .design-list .tag { color: #666; font-size: 11px; }
+    </style>
+</head>
+<body>
+    <div id="topbar">
+        <h1>Car Designer</h1>
+        <button onclick="fileNew()">New</button>
+        <button onclick="fileOpen()">Open...</button>
+        <button onclick="fileSave(false)">Save</button>
+        <button onclick="fileSave(true)">Save As...</button>
+        <button onclick="filePrint()">Print (PDF)</button>
+        <select id="helpMenu" onchange="helpPick(this)">
+            <option value="">Help</option>
+            <option value="how">How Does This Work?</option>
+            <option value="new">What's New</option>
+            <option value="next">What's Next</option>
+            <option value="about">About</option>
+        </select>
+        <span id="fileLabel"></span>
+        <span id="busy">working...</span>
+        <span id="userLabel">Signed in as {{ username }}</span>
+    </div>
+    <div id="notice"></div>
+    <div id="screen">Loading the designer...</div>
+    <div id="dialogs"></div>
+    <div id="appDialogs"></div>
+
+<script>
+// The server runs the desktop designer (python_designer.py) and sends its screen as a tree of widgets; this page
+// draws that tree and sends each change back (designer_web.py applies it the way tkinter would). Nothing here does
+// any Car Wars arithmetic: every number on the screen is the designer's own.
+
+let TOKEN = null;
+let STATE = null;
+let queue = Promise.resolve();
+
+function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+}
+
+function tkColor(c) {
+    if (!c) return '';
+    const named = { lightgreen: '#90ee90', SystemButtonFace: '', SystemButtonText: '' };
+    return (c in named) ? named[c] : c;
+}
+
+function styleCommon(n, e) {
+    if (n.bg) { const c = tkColor(n.bg); if (c) e.style.backgroundColor = c; }
+    if (n.fg) { const c = tkColor(n.fg); if (c) e.style.color = c; }
+    if (n.bold) e.style.fontWeight = 'bold';
+}
+
+function placeInGrid(n, e, extraCol) {
+    if (n.g) {
+        const [r, c, rs, cs, sticky] = n.g;
+        e.style.gridRow = `${r + 1} / span ${rs}`;
+        e.style.gridColumn = `${c + 1} / span ${cs}`;
+        const s = (sticky || '').toLowerCase();
+        const horiz = s.includes('w') && s.includes('e') ? 'stretch' : s.includes('w') ? 'start' : s.includes('e') ? 'end' : 'center';
+        const vert = s.includes('n') && s.includes('s') ? 'stretch' : s.includes('n') ? 'start' : s.includes('s') ? 'end' : 'center';
+        e.style.justifySelf = horiz;
+        e.style.alignSelf = vert;
+    } else if (n.pl) {                        // a delete button the designer places beside its row
+        const [y, h] = n.pl;
+        e.style.gridRow = `${y + 1} / span ${Math.max(1, h)}`;
+        e.style.gridColumn = `${extraCol + 1}`;
+        e.style.justifySelf = 'start';
+        e.style.alignSelf = 'center';
+    }
+}
+
+function buildContainer(n) {
+    const kids = n.c || [];
+    const gridKids = kids.filter(k => k.g || k.pl);
+    const packKids = kids.filter(k => k.p);
+    const otherKids = kids.filter(k => !k.g && !k.pl && !k.p);
+    const box = el('div');
+    styleCommon(n, box);
+    box.style.backgroundColor = '';
+    if (gridKids.length) {
+        box.className = 'tk-grid';
+        let maxCol = 0;
+        gridKids.forEach(k => { if (k.g) maxCol = Math.max(maxCol, k.g[1] + k.g[3]); });
+        const cols = [];
+        for (let i = 0; i < maxCol; i++) {
+            const m = n.cols && n.cols[i];
+            cols.push(m ? `minmax(${m}px, max-content)` : 'max-content');
+        }
+        if (kids.some(k => k.pl)) cols.push('max-content');
+        box.style.gridTemplateColumns = cols.join(' ');
+        gridKids.forEach(k => { const e = build(k); placeInGrid(k, e, maxCol); box.appendChild(e); });
+        otherKids.forEach(k => box.appendChild(build(k)));
+    } else if (packKids.length) {
+        box.className = 'tk-pack' + (packKids.every(k => k.p[0] === 'left' || k.p[0] === 'right') ? ' row' : '');
+        packKids.sort((a, b) => a.p[2] - b.p[2]).forEach(k => {
+            const e = build(k);
+            if (k.p[1] === 'x' || k.p[1] === 'both') e.style.alignSelf = 'stretch';
+            box.appendChild(e);
+        });
+        otherKids.forEach(k => box.appendChild(build(k)));
+    } else {
+        otherKids.forEach(k => box.appendChild(build(k)));
+    }
+    return box;
+}
+
+function build(n) {
+    let e;
+    switch (n.k) {
+        case 'root': case 'frame': case 'dialog':
+            e = buildContainer(n);
+            break;
+        case 'label':
+            e = el('span', 'tk-label', n.text);
+            if (n.width) e.style.minWidth = `${n.width}ch`;
+            styleCommon(n, e);
+            break;
+        case 'button':
+            e = el('button', 'tk-button', n.text);
+            styleCommon(n, e);
+            if (n.width) e.style.minWidth = `${n.width + 1}ch`;
+            if (n.state === 'disabled') e.disabled = true;
+            e.onclick = () => send(n.id, 'click');
+            break;
+        case 'entry': case 'combo':
+            e = el('input', 'tk-entry');
+            e.type = 'text';
+            e.value = n.value;
+            e.style.width = `${Math.min(n.width || 6, 70) + 3}ch`;
+            if (n.clickable) {
+                e.readOnly = true;
+                e.classList.add('clickable');
+                e.style.width = '60ch';
+                e.title = 'Click to choose';
+                e.onclick = () => send(n.id, 'click');
+            } else if (n.state) {
+                e.readOnly = true;
+            } else {
+                e.onchange = () => send(n.id, 'set', e.value);
+                e.onkeydown = ev => { if (ev.key === 'Enter') e.blur(); };
+                e.onfocus = () => e.select();
+            }
+            break;
+        case 'option': {
+            e = el('select', 'tk-option');
+            const values = (n.options || []).map(o => o[1]);
+            if (!values.includes(n.value)) {               // tkinter shows the variable even when it is not a choice
+                const o = el('option', null, n.value);
+                o.value = '__current';
+                o.disabled = true;
+                e.appendChild(o);
+            }
+            (n.options || []).forEach(([idx, label]) => {
+                const o = el('option', null, label);
+                o.value = String(idx);
+                if (label === n.value) o.selected = true;
+                e.appendChild(o);
+            });
+            if (!values.includes(n.value)) e.value = '__current';
+            else e.value = String((n.options.find(o => o[1] === n.value) || [0])[0]);
+            if (n.state === 'disabled') e.disabled = true;
+            e.onchange = () => send(n.id, 'select', e.value);
+            break;
+        }
+        case 'check': {
+            e = el('label', 'tk-check');
+            const box = el('input');
+            box.type = 'checkbox';
+            box.checked = !!n.on;
+            if (n.state === 'disabled') box.disabled = true;
+            box.onchange = () => send(n.id, 'toggle');
+            e.appendChild(box);
+            e.appendChild(document.createTextNode(n.text || ''));
+            styleCommon(n, e);
+            break;
+        }
+        case 'separator':
+            e = el('div', n.orient === 'vertical' ? 'tk-sep-v' : 'tk-sep-h');
+            break;
+        default:
+            e = el('span');
+    }
+    e.dataset.wid = n.id || '';
+    return e;
+}
+
+function drawDialogs(list) {
+    const host = document.getElementById('dialogs');
+    host.innerHTML = '';
+    (list || []).forEach(d => {
+        const ov = el('div', 'overlay');
+        const box = el('div', 'dialog');
+        const head = el('div', 'dialog-head');
+        head.appendChild(el('span', null, d.title || 'Choose'));
+        const x = el('button', null, '✕');
+        x.title = 'Close without applying';
+        x.onclick = () => send(d.id, 'close');
+        head.appendChild(x);
+        const body = el('div', 'dialog-body');
+        body.appendChild(buildContainer(d));
+        box.appendChild(head);
+        box.appendChild(body);
+        ov.appendChild(box);
+        host.appendChild(ov);
+    });
+}
+
+function draw(state) {
+    STATE = state;
+    TOKEN = state.token || TOKEN;
+    const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.wid : null;
+    const sx = window.scrollX, sy = window.scrollY;
+    const screen = document.getElementById('screen');
+    screen.innerHTML = '';
+    screen.appendChild(build(state.main));
+    drawDialogs(state.dialogs);
+    document.getElementById('fileLabel').textContent = state.filename
+        ? `${state.filename}${state.is_private ? ' (private)' : ''}` : '(not saved yet)';
+    document.title = `Car Designer${state.filename ? ' - ' + state.filename : ''}`;
+    window.scrollTo(sx, sy);
+    if (focused) {
+        const again = document.querySelector(`[data-wid="${focused}"]`);
+        if (again && again.focus) again.focus();
+    }
+    if (state.error) showNotice(state.error, true);
+    else if (state.notice) showNotice(state.notice, false);
+    (state.messages || []).forEach(m => showMessage(m.title, m.text));
+}
+
+function showNotice(text, isError) {
+    const n = document.getElementById('notice');
+    n.textContent = text;
+    n.className = isError ? 'error' : '';
+    n.style.display = text ? 'block' : 'none';
+    clearTimeout(showNotice.t);
+    if (text) showNotice.t = setTimeout(() => { n.style.display = 'none'; }, isError ? 12000 : 9000);
+}
+
+function busy(on) { document.getElementById('busy').style.visibility = on ? 'visible' : 'hidden'; }
+
+async function call(url, opts) {
+    busy(true);
+    try {
+        const r = await fetch(url, opts);
+        if (r.status === 401) { window.location.href = '/login'; return null; }
+        const data = await r.json().catch(() => ({ error: 'The server sent something unexpected.' }));
+        data._status = r.status;
+        return data;
+    } catch (e) {
+        showNotice('Could not reach the server. Check your connection and try again.', true);
+        return null;
+    } finally {
+        busy(false);
+    }
+}
+
+function post(url, body) {
+    return call(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+}
+
+// One change at a time, in order, as a person working the desktop window would make them.
+function send(id, action, value) {
+    queue = queue.then(async () => {
+        const data = await post('/designer/api/event', { token: TOKEN, id, action, value });
+        if (data && data.main) draw(data);
+        else if (data && data.error) showNotice(data.error, true);
+    });
+    return queue;
+}
+
+// ── Small dialogs of the web page itself ──
+function appDialog(title, bodyEl, buttons) {
+    const host = document.getElementById('appDialogs');
+    const ov = el('div', 'overlay');
+    const box = el('div', 'dialog');
+    const head = el('div', 'dialog-head');
+    head.appendChild(el('span', null, title));
+    const x = el('button', null, '✕');
+    const close = () => ov.remove();
+    x.onclick = close;
+    head.appendChild(x);
+    const body = el('div', 'dialog-body');
+    body.appendChild(bodyEl);
+    const foot = el('div', 'dialog-foot');
+    (buttons || [{ label: 'OK' }]).forEach(b => {
+        const btn = el('button', b.cls || '', b.label);
+        btn.onclick = async () => { if (b.action) { if (await b.action() === false) return; } close(); };
+        foot.appendChild(btn);
+    });
+    box.appendChild(head); box.appendChild(body); box.appendChild(foot);
+    ov.appendChild(box);
+    host.appendChild(ov);
+    return close;
+}
+
+function showMessage(title, text) {
+    appDialog(title || 'Designer', el('div', 'msg-text', text));
+}
+
+async function fileNew() {
+    appDialog('New design', el('div', 'msg-text', 'Start a new design? Anything not saved will be lost.'), [
+        { label: 'Cancel', cls: 'secondary' },
+        { label: 'New design', cls: 'danger', action: async () => {
+            await queue;
+            const data = await post('/designer/api/new');
+            if (data && data.main) draw(data);
+        } },
+    ]);
+}
+
+async function fileOpen() {
+    const list = await call('/designer/api/designs');
+    if (!list || list.error) { showNotice((list && list.error) || 'Could not list the designs.', true); return; }
+    const wrap = el('div');
+    wrap.appendChild(el('div', 'msg-text', 'Your own designs are listed first. Someone else\'s design opens as a copy for you to save under your own name.'));
+    const box = el('div', 'design-list');
+    let close = null;
+    list.forEach(d => {
+        const row = el('div');
+        row.appendChild(el('span', null, d.filename));
+        row.appendChild(el('span', 'tag', d.mine ? (d.is_private ? 'yours, private' : 'yours') : 'public'));
+        row.onclick = async () => {
+            if (close) close();
+            await queue;
+            const data = await post('/designer/api/open', { filename: d.filename });
+            if (data && data.main) draw(data);
+            else showNotice((data && data.error) || 'Could not open that design.', true);
+        };
+        box.appendChild(row);
+    });
+    if (!list.length) box.appendChild(el('div', null, 'There are no designs yet.'));
+    wrap.appendChild(box);
+    close = appDialog('Open a design', wrap, [{ label: 'Cancel', cls: 'secondary' }]);
+}
+
+async function fileSave(saveAs) {
+    await queue;
+    const current = (STATE && STATE.filename) || '';
+    if (!saveAs && current) {
+        return doSave(current, STATE.is_private, true);
+    }
+    const wrap = el('div');
+    const nameRow = el('div', 'form-row');
+    nameRow.appendChild(el('div', null, 'Design name (the division, such as 15K_, is added from the cost):'));
+    const name = el('input');
+    name.type = 'text';
+    name.value = current.replace(/^\d+K_/i, '').replace(/\.txt$/i, '');
+    name.placeholder = 'e.g. Sedan_FT_Ram';
+    nameRow.appendChild(name);
+    const privRow = el('label', 'form-row tk-check');
+    const priv = el('input');
+    priv.type = 'checkbox';
+    priv.checked = !!(STATE && STATE.is_private);
+    privRow.appendChild(priv);
+    privRow.appendChild(document.createTextNode('Private (only you can pick it when joining a game)'));
+    wrap.appendChild(nameRow);
+    wrap.appendChild(privRow);
+    appDialog(saveAs ? 'Save design as' : 'Save design', wrap, [
+        { label: 'Cancel', cls: 'secondary' },
+        { label: 'Save', action: async () => { doSave(name.value, priv.checked, false); } },
+    ]);
+    setTimeout(() => name.focus(), 50);
+}
+
+async function doSave(name, isPrivate, overwrite) {
+    const data = await post('/designer/api/save', { name, is_private: isPrivate, overwrite });
+    if (!data) return;
+    if (data._status === 409) {
+        appDialog('Replace design?', el('div', 'msg-text', data.message), [
+            { label: 'Cancel', cls: 'secondary' },
+            { label: 'Replace', cls: 'danger', action: async () => { doSave(name, isPrivate, true); } },
+        ]);
+        return;
+    }
+    if (data.main) draw(data);
+    else showNotice(data.error || 'The design was not saved.', true);
+}
+
+async function filePrint() {
+    await queue;
+    busy(true);
+    try {
+        const r = await fetch('/designer/api/pdf');
+        if (!r.ok) {
+            const data = await r.json().catch(() => ({}));
+            showNotice(data.error || 'The record sheet could not be made.', true);
+            return;
+        }
+        const blob = await r.blob();
+        window.open(URL.createObjectURL(blob), '_blank');
+    } finally {
+        busy(false);
+    }
+}
+
+async function helpPick(sel) {
+    const item = sel.value;
+    sel.value = '';
+    if (!item) return;
+    await queue;
+    const data = await post(`/designer/api/help/${item}`);
+    if (data && data.main) draw(data);
+}
+
+(async function start() {
+    const data = await call('/designer/api/state');
+    if (data && data.main) draw(data);
+    else document.getElementById('screen').textContent = (data && data.error) || 'The designer could not be started.';
+})();
+</script>
+</body>
+</html>

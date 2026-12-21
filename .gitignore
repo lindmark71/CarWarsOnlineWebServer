@@ -6,6 +6,7 @@ credentials.json
 carwars.db
 games/
 previews/
+designer_drafts/
 
 # Local only
 __pycache__/

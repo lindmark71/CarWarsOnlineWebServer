@@ -59,6 +59,7 @@ import pedestrians
 from handling import handling_event, hazard_for_gunfire, roll_reflexes, braking_event, crew_status_event, maneuver_extra_difficulty
 import handling as handling_rules
 import vehicle
+import designer_web
 import crash_motion
 import fire
 from collision import maneuver_pose, GRID as MAP_GRID, HALF_W as CAR_HALF_W, HALF_H as CAR_HALF_H
@@ -559,6 +560,179 @@ def login():
 def game_screen():
     username = session['username']
     return render_template('client_screen.html', is_admin=username == 'admin')
+
+@app.route('/designer')
+@login_required
+def designer():
+    """The web Car Designer (opened in its own tab by the Car Designer button on the main screen).
+    The page is drawn from the desktop designer's own widgets: see designer_web.py."""
+    return render_template('designer.html', username=session['username'])
+
+
+# ── Web Car Designer API (designer_web.py runs python_designer.py; these routes connect it to the page) ──────────
+
+DESIGN_PREFIX = re.compile(r'^\d+K_', re.IGNORECASE)
+
+
+def designer_reply(sess, rebuilt=False, **extra):
+    out = sess.render()
+    if rebuilt:
+        out['notice'] = 'The designer was reloaded from your last change. If your last click did not take, please do it again.'
+    out.update(extra)
+    return jsonify(out), 200
+
+
+def designer_save_name(raw_name):
+    """A player's name for a design -> (base file name without division prefix, error)."""
+    name = (raw_name or '').strip()
+    if name.lower().endswith('.txt'):
+        name = name[:-4]
+    name = DESIGN_PREFIX.sub('', name)
+    name = secure_filename(name)
+    if not name:
+        return None, 'Give the design a name (letters, numbers, dashes and underscores).'
+    return name + '.txt', None
+
+
+@app.route('/designer/api/state', methods=['GET'])
+@login_required
+def designer_state():
+    sess, rebuilt = designer_web.get_session(session['username'], request.args.get('token'))
+    return designer_reply(sess, rebuilt and bool(request.args.get('token')))
+
+
+@app.route('/designer/api/event', methods=['POST'])
+@login_required
+def designer_event():
+    data = request.get_json(silent=True) or {}
+    sess, rebuilt = designer_web.get_session(session['username'], data.get('token'))
+    if rebuilt:
+        return designer_reply(sess, True)
+    action = str(data.get('action', ''))
+    if action == 'close':                                   # the X of a pop-up window
+        err = sess.close_dialog(str(data.get('id', '')))
+    else:
+        err = sess.handle(str(data.get('id', '')), action, data.get('value'))
+    designer_web.save_draft(sess)
+    return designer_reply(sess, error=err)
+
+
+@app.route('/designer/api/new', methods=['POST'])
+@login_required
+def designer_new():
+    sess, _ = designer_web.get_session(session['username'])
+    sess.new_design()
+    designer_web.save_draft(sess)
+    return designer_reply(sess)
+
+
+@app.route('/designer/api/help/<item>', methods=['POST'])
+@login_required
+def designer_help(item):
+    sess, _ = designer_web.get_session(session['username'])
+    if item not in ('how', 'new', 'next', 'about'):
+        return jsonify({'error': 'Unknown help item'}), 404
+    sess.call_menu(item)
+    return designer_reply(sess)
+
+
+@app.route('/designer/api/designs', methods=['GET'])
+@login_required
+def designer_designs():
+    """Designs this player may open: their own (saved back under the same name) and everyone's public ones (opened
+    as a copy, saved under a new name)."""
+    username = session['username']
+    mine = {d['filename']: d for d in db.get_designs_by_owner(username)}
+    out = []
+    for name in visible_design_names(username):
+        if not os.path.exists(os.path.join(UPLOAD_FOLDER_DESIGN, name)):
+            continue
+        d = mine.get(name)
+        out.append({'filename': name, 'mine': bool(d), 'is_private': bool(d and d.get('is_private'))})
+    out.sort(key=lambda d: (not d['mine'], d['filename'].lower()))
+    return jsonify(out), 200
+
+
+@app.route('/designer/api/open', methods=['POST'])
+@login_required
+def designer_open():
+    username = session['username']
+    name = os.path.basename(str((request.get_json(silent=True) or {}).get('filename', '')))
+    if not name or name not in visible_design_names(username):
+        return jsonify({'error': 'That design is not available.'}), 404
+    try:
+        with open(os.path.join(UPLOAD_FOLDER_DESIGN, name), encoding='utf-8') as f:
+            text = f.read()
+    except OSError:
+        return jsonify({'error': 'That design file is missing.'}), 404
+    sess, _ = designer_web.get_session(username)
+    sess.load_text(text)
+    row = db.get_design_by_filename(name)
+    mine = bool(row and row.get('owner') == username)
+    sess.filename = name if mine else ''                    # someone else's design opens as a copy
+    sess.is_private = bool(mine and row.get('is_private'))
+    designer_web.save_draft(sess)
+    notice = '' if mine else f'{name} belongs to another player: it is open as a copy. Use Save As to keep it under your own name.'
+    return designer_reply(sess, notice=notice)
+
+
+@app.route('/designer/api/save', methods=['POST'])
+@login_required
+def designer_save():
+    """Save the design into uploads/designs and the designs table, as Upload Design does: the file name gets the
+    division prefix from the design's total cost (15K_, 20K_...)."""
+    username = session['username']
+    data = request.get_json(silent=True) or {}
+    base, err = designer_save_name(data.get('name'))
+    if err:
+        return jsonify({'error': err}), 400
+    is_private = bool(data.get('is_private'))
+    overwrite = bool(data.get('overwrite'))
+    sess, _ = designer_web.get_session(username)
+    text = sess.record_text()
+    try:
+        record = ast.literal_eval(text.splitlines()[0])
+        total_cost = int(float(str(record[0].get('total_cost', 0)).replace(',', '') or 0))
+    except Exception:
+        traceback.print_exc()
+        return jsonify({'error': 'The design could not be read back. Nothing was saved.'}), 500
+    if total_cost <= 0:
+        return jsonify({'error': 'Choose a body (and the rest of the car) before saving: the design costs nothing yet.'}), 400
+    filename = get_division_prefix(total_cost) + base
+    path = os.path.join(UPLOAD_FOLDER_DESIGN, filename)
+    row = db.get_design_by_filename(filename)
+    if row and row.get('owner') != username and username != 'admin':
+        return jsonify({'error': f'"{filename}" belongs to another player. Choose a different name.'}), 403
+    if os.path.exists(path) and not overwrite:
+        return jsonify({'error': 'file_exists', 'filename': filename,
+                        'message': f'You already have a design named "{filename}". Replace it?'}), 409
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(text)
+    if row:
+        db.delete_design_by_filename(filename)
+    db.register_design(filename, row.get('owner') if row else username, is_private)
+    sess.filename, sess.is_private = filename, is_private
+    designer_web.save_draft(sess)
+    warnings = sess.validity_warnings()
+    msg = f'Saved as {filename}.'
+    if warnings:
+        msg += ' Note, the designer reports: ' + '; '.join(warnings)
+    return designer_reply(sess, saved=filename, notice=msg)
+
+
+@app.route('/designer/api/pdf', methods=['GET'])
+@login_required
+def designer_pdf():
+    sess, _ = designer_web.get_session(session['username'])
+    try:
+        pdf = sess.make_pdf()
+    except Exception as e:
+        traceback.print_exc()
+        return jsonify({'error': f'The record sheet could not be made: {e}'}), 500
+    if not pdf:
+        return jsonify({'error': 'The record sheet could not be made.'}), 500
+    name = (os.path.splitext(sess.filename)[0] or 'car_design') + '.pdf'
+    return send_file(BytesIO(pdf), mimetype='application/pdf', as_attachment=False, download_name=name)
 
 @app.route('/logout')
 def logout():

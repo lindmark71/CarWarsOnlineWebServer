@@ -363,6 +363,15 @@ def get_designs_by_owner(username):
     finally:
         conn.close()
 
+def get_design_by_filename(filename):
+    """The designs row for a file in uploads/designs, or None."""
+    conn = get_db()
+    try:
+        row = conn.execute('SELECT * FROM designs WHERE filename = ?', (filename,)).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
 def delete_design_by_filename(filename):
     conn = get_db()
     try:

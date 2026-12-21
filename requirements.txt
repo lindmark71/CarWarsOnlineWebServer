@@ -5,4 +5,5 @@ pillow==13.0.0
 bcrypt==5.0.0
 inflect==7.5.0
 num2words==0.5.14
+fpdf2==2.8.6
 twilio==9.14.0

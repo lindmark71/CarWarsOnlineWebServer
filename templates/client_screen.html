@@ -704,6 +704,7 @@
         <button class="app-btn"    id="ID_SPECTATE"         onclick="clickSpectate()">Spectate</button>
         <button class="app-btn"    id="ID_UPLOAD_MAP"       onclick="clickUploadMap()">Upload Map</button>
         <button class="app-btn"    id="ID_UPLOAD_DESIGN"    onclick="clickUploadDesign()">Upload Design</button>
+        <button class="app-btn"    id="ID_CAR_DESIGNER"     onclick="clickCarDesigner()" title="Design a car in a new browser tab">Car Designer</button>
         <button class="app-btn"    id="ID_UPLOAD_CAR_IMAGE" onclick="clickUploadCarImage()">Upload Car Image</button>
         <div class="nav-btn-grid">
             <button class="nav-btn" id="ID_NAV_NEXT"  onclick="navGameFile('next')"  title="Next phase">&gt;</button>
@@ -2809,6 +2810,11 @@
 
         // ── Upload Design Dialog ──────────────────────────────────────────
         let selectedDesignFile = null;
+
+        // ── Car Designer: opens the web designer in its own tab, so a game in progress stays on this one ──
+        function clickCarDesigner() {
+            window.open('/designer', 'carwars_designer');
+        }
 
         function clickUploadDesign() {
             selectedDesignFile = null;
