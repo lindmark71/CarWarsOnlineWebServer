@@ -55,6 +55,7 @@
         .dialog-foot button.danger { background: #dc3545; }
         .form-row { margin: 8px 0; }
         .form-row input[type=text] { width: 100%; padding: 5px; font-size: 13px; }
+        .save-preview { margin-top: 6px; color: #0a5; font-weight: bold; }
         .design-list { max-height: 50vh; overflow: auto; border: 1px solid #ccc; margin-top: 6px; }
         .design-list div { padding: 4px 8px; cursor: pointer; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; gap: 12px; }
         .design-list div:hover { background: #e7f1ff; }
@@ -410,6 +411,17 @@ async function fileSave(saveAs) {
     name.value = current.replace(/^\d+K_/i, '').replace(/\.txt$/i, '');
     name.placeholder = 'e.g. Sedan_FT_Ram';
     nameRow.appendChild(name);
+    const preview = el('div', 'save-preview');
+    nameRow.appendChild(preview);
+    const updatePreview = () => {
+        const prefix = (STATE && STATE.division_prefix) || '';
+        const base = safeDesignName(name.value);
+        if (!prefix) preview.textContent = 'Choose a body (and the rest of the car) first: the design costs nothing yet.';
+        else if (!base) preview.textContent = `Will be saved as: ${prefix}...  (type a name)`;
+        else preview.textContent = `Will be saved as: ${prefix}${base}.txt`;
+    };
+    name.oninput = updatePreview;
+    updatePreview();
     const privRow = el('label', 'form-row tk-check');
     const priv = el('input');
     priv.type = 'checkbox';
@@ -423,6 +435,17 @@ async function fileSave(saveAs) {
         { label: 'Save', action: async () => { doSave(name.value, priv.checked, false); } },
     ]);
     setTimeout(() => name.focus(), 50);
+}
+
+// The same clean-up the server does (werkzeug secure_filename), so the preview shows the real file name:
+// accents simplified, spaces become underscores, anything but letters, digits, dot, dash and underscore dropped,
+// and an old division prefix (15K_...) replaced by the one from the current cost.
+function safeDesignName(raw) {
+    let n = (raw || '').trim().replace(/\.txt$/i, '').replace(/^\d+K_/i, '');
+    n = n.normalize('NFKD').replace(/[^\x00-\x7f]/g, '');
+    n = n.split(/\s+/).join(' ').trim().replace(/ /g, '_');
+    n = n.replace(/[^A-Za-z0-9_.-]/g, '').replace(/^[._]+|[._]+$/g, '');
+    return n;
 }
 
 async function doSave(name, isPrivate, overwrite) {

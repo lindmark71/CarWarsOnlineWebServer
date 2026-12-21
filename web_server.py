@@ -576,6 +576,8 @@ DESIGN_PREFIX = re.compile(r'^\d+K_', re.IGNORECASE)
 
 def designer_reply(sess, rebuilt=False, **extra):
     out = sess.render()
+    cost = sess.total_cost()
+    out['division_prefix'] = get_division_prefix(cost) if cost > 0 else ''   # the Save dialog previews the file name
     if rebuilt:
         out['notice'] = 'The designer was reloaded from your last change. If your last click did not take, please do it again.'
     out.update(extra)

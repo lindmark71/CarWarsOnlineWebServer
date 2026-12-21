@@ -4,6 +4,8 @@
 1. Commit and push to GitHub. Many of the game modules (fire.py, dropped.py, vehicle.py, ...)
    are not in git yet, and the server will not start without them.
 2. `.gitignore` keeps secret_key.txt, credentials.json, carwars.db, games/, pdfs/ out of git.
+3. Make sure python_designer.py, designer_web.py, templates/designer.html and every design in
+   uploads/designs are committed: the web Car Designer and the Join Game list need them.
 
 ## 2. Account
 1. Sign up at https://www.pythonanywhere.com (a free "Beginner" account is enough to try it).
@@ -12,7 +14,7 @@
 ## 3. Get the code (a Bash console: Consoles tab > Bash)
     git clone https://github.com/lindmark71/CarWarsOnlineWebServer.git
     cd CarWarsOnlineWebServer
-    mkvirtualenv carwars --python=python3.13
+    mkvirtualenv carwars --python=python3.13      # 3.12 or newer: the designer needs it
     pip install -r requirements.txt
 
 ## 4. Copy the data files (Files tab > Upload)
@@ -35,6 +37,16 @@ Your carwars.db already has every migration in it, so there is nothing to run.
 ## 6. Later updates
     cd ~/CarWarsOnlineWebServer && git pull && pip install -r requirements.txt
 then Reload on the Web tab (and run any new migrate_*.py).
+
+## After the site is live: the server's data is the real data
+- carwars.db and credentials.json on the server now hold the players' accounts, games and saved
+  designs. Never upload your local copies over them, or those are lost. (Back them up from the
+  Files tab now and then.)
+- Designs players save with the web Car Designer go into uploads/designs on the server only.
+  If you also add a design locally and push it, `git pull` works fine; it only complains if a
+  file with the same name was changed in both places.
+- When you change the desktop designer: copy python_designer.py into this folder, commit, push,
+  then `git pull` and Reload on PythonAnywhere.
 
 ## Things to know
 - A free web app stops after a month unless you press "Run until 3 months from today" on the Web tab.

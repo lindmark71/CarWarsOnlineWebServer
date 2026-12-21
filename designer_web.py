@@ -846,6 +846,15 @@ class DesignerSession:
         with self.running():
             getattr(self.app, allowed[name])()
 
+    def total_cost(self):
+        """The design's total cost as the designer shows it (0 when it cannot be read)."""
+        with self.running():
+            w = getattr(self.app, 'label_total_cost', None)
+            try:
+                return int(float(str(w.cget('text')).replace(',', '') or 0)) if w is not None else 0
+            except ValueError:
+                return 0
+
     def validity_warnings(self):
         """What the designer's Design Validity row says (too heavy, too many spaces...), as a list."""
         out = []
