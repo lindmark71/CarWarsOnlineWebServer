@@ -5693,8 +5693,6 @@ class Python_Designer():
         self.personal_equipment_list.append(entry_dict)
         entry_dict: dict = {"Item": "Impact Fuse",                             "Cost": "50",   "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "",                                        "Cost": "0",    "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)
         entry_dict: dict = {"Item": "- - - GyroSlugger Ammo - - -",            "Cost": "0",    "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)
         entry_dict: dict = {"Item": "Standard Gyro Round",                     "Cost": "100",  "GE": "1",   "Weight":   "0", "To-Hit": "0",   "Damage": "2d",     "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
@@ -5710,8 +5708,6 @@ class Python_Designer():
         entry_dict: dict = {"Item": "Smoke Gyro Round",                        "Cost": "50",   "GE": "1",   "Weight":   "0", "To-Hit": "0",   "Damage": "Smoke",  "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "1 inch x 1 inch standard smoke cloud"}
         self.personal_equipment_list.append(entry_dict)
         entry_dict: dict = {"Item": "Paint Gyro Round",                        "Cost": "100",  "GE": "1",   "Weight":   "0", "To-Hit": "0",   "Damage": "Paint",  "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "1 inch x 1 inch standard paint cloud"}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "",                                        "Cost": "0",    "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)
         entry_dict: dict = {"Item": "- - - Pedestrian Dischargers - - -",      "Cost": "0",    "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)
