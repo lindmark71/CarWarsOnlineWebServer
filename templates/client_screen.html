@@ -90,7 +90,19 @@
             border-bottom-left-radius: 8px;
         }
 
-        /* ── My Car box (top of the right column; only while playing a game) ── */
+        /* ── Left column: holds the My Car box at the far left, below the top bar and above the maneuver buttons ── */
+        .left-column {
+            position: fixed;
+            left: 0;
+            top: 56px;
+            z-index: 1000;
+            max-height: calc(100vh - 56px - 105px);
+            overflow-y: auto;
+            padding-left: 6px;
+        }
+        .left-column #myCarPanel { box-shadow: 2px 0 10px rgba(0,0,0,0.25); }
+
+        /* ── My Car box (far left; only while playing a game) ── */
         #myCarPanel {
             width: 220px;
             border: 1px solid #bbb;
@@ -347,6 +359,17 @@
         }
 
         .modal h2 { margin-top:0; margin-bottom:20px; text-align:center; color:#333; }
+
+        /* Create Game: two columns side by side, wide enough that nothing scrolls */
+        .modal.modal-create-game { width: 980px; padding: 24px 30px; }
+        .modal-create-game .modal-row > input,
+        .modal-create-game .modal-row > select { flex: 1 1 auto; width: auto; min-width: 0; max-width: none; }
+        .modal-create-game .modal-row > label { width: 160px; }       /* same label width, so the boxes line up */
+        .modal-create-game h2 { margin-bottom: 14px; }
+        .modal-create-game .modal-split-body { gap: 40px; }
+        .modal-create-game .modal-column { min-width: 0; }
+        .modal-create-game .modal-column > :last-child { margin-bottom: 0 !important; }
+        .modal-create-game .modal-buttons { margin-top: 18px; }
 
         .modal-field { margin-bottom: 18px; }
 
@@ -683,8 +706,8 @@
         <span style="font-size:13px;">Select a map when creating or joining a game</span>
     </div>
 
-    <!-- Right Side Column -->
-    <div class="btn-container right-column">
+    <!-- Left Side Column: the My Car box, at the far left of the screen -->
+    <div class="left-column">
         <!-- My Car: the logged-in player's own car, drawn from its damage_state (filled by renderMyCar; hidden outside a game) -->
         <div id="myCarPanel" style="display:none;">
             <div class="mc-head" onclick="toggleMyCarPanel()" title="Click to show or hide">
@@ -695,6 +718,10 @@
                 <div id="myCarDiagram"></div>
             </div>
         </div>
+    </div>
+
+    <!-- Right Side Column -->
+    <div class="btn-container right-column">
         <button class="btn-admin"  id="ID_DATABASE"         onclick="clickDatabase()">Database</button>
         <button class="app-btn"    id="ID_CREATE_GAME"      onclick="clickCreateGame()">Create Game</button>
         <button class="app-btn"    id="ID_JOIN_GAME"        onclick="clickJoinGame()">Join Game</button>
@@ -823,104 +850,102 @@
         </div>
     </div>
 
-    <!-- Create Game Modal -->
+    <!-- Create Game Modal: two columns, the game on the left and its rules on the right, so it fits without scrolling -->
     <div class="modal-overlay" id="createGameModal">
-        <div class="modal modal-compact">
+        <div class="modal modal-compact modal-create-game">
             <h2>Create New Game</h2>
-            <div class="modal-row">
-                <label for="gameName">Game Name</label>
-                <input type="text" id="gameName" placeholder="Enter a game name" maxlength="50">
-            </div>
-            <div class="modal-row">
-                <label for="mapSelect">Map</label>
-                <select id="mapSelect">
-                    <option value="">-- Loading maps... --</option>
-                </select>
-            </div>
-            <div class="modal-row">
-                <label for="numPlayers">Number of Players</label>
-                <input type="number" id="numPlayers" value="2" min="2" max="8" step="1">
-            </div>
-            <div class="modal-field">
-                <label>Division: <span id="divisionDisplay">5,000</span></label>
-                <div class="slider-container">
-                    <span>5,000</span>
-                    <input type="range" id="divisionSlider" min="5000" max="100000"
-                           step="5000" value="5000" oninput="updateDivisionDisplay(this.value)">
-                    <span>100,000</span>
+            <div class="modal-split-body">
+                <div class="modal-column">
+                <div class="modal-row">
+                    <label for="gameName">Game Name</label>
+                    <input type="text" id="gameName" placeholder="Enter a game name" maxlength="50">
                 </div>
-                <div style="text-align:center; margin-top:6px;">
-                    <span class="slider-value" id="divisionValue">5,000</span>
+                <div class="modal-row">
+                    <label for="mapSelect">Map</label>
+                    <select id="mapSelect">
+                        <option value="">-- Loading maps... --</option>
+                    </select>
+                </div>
+                <div class="modal-row">
+                    <label for="numPlayers">Number of Players</label>
+                    <input type="number" id="numPlayers" value="2" min="2" max="8" step="1">
+                </div>
+                <div class="modal-field">
+                    <label>Division: <span id="divisionDisplay">5,000</span></label>
+                    <div class="slider-container">
+                        <span>5,000</span>
+                        <input type="range" id="divisionSlider" min="5000" max="100000"
+                               step="5000" value="5000" oninput="updateDivisionDisplay(this.value)">
+                        <span>100,000</span>
+                    </div>
+                    <div style="text-align:center; margin-top:6px;">
+                        <span class="slider-value" id="divisionValue">5,000</span>
+                    </div>
+                </div>
+                </div>
+                <div class="modal-column">
+                <div class="toggle-row">
+                    <label for="autoStartToggle">Auto-start when full</label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="autoStartToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-row" title="Optional Fire Rules (Compendium p.43): each fiery hit adds its fire modifier, which keeps counting for its burn duration; a fire starts on 2d at or under the total">
+                    <label for="altBurnModsToggle">Alternate burn mods (optional fire rules)</label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="altBurnModsToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="modal-row">
+                    <label for="actionTimeLimitSelect">Action Time Limit</label>
+                    <select id="actionTimeLimitSelect">
+                        <option value="30">30 seconds</option>
+                        <option value="60">1 minute</option>
+                        <option value="300">5 minutes</option>
+                        <option value="900">15 minutes</option>
+                        <option value="1800">30 minutes</option>
+                        <option value="3600">1 hour</option>
+                        <option value="7200">2 hours</option>
+                        <option value="14400">4 hours</option>
+                        <option value="28800">8 hours</option>
+                        <option value="86400">1 day</option>
+                        <option value="604800">1 week</option>
+                        <option value="" selected>No limit (wait forever)</option>
+                    </select>
+                </div>
+                <div style="font-size:12px; color:#666; margin:-6px 0 12px 0;">
+                    A player who takes longer than this to choose a speed, move or fire is skipped. Players agree to it when they join.
+                </div>
+                <div class="modal-form-group" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 15px;">
+                <!-- Combined Label Anchor Display -->
+                <label style="font-weight: 600; font-size: 0.95rem; margin-bottom: -4px;">
+                    Initial Speed Limits (MPH): 
+                    <span style="color: #007acc; font-weight: bold;">
+                        <span id="minSpeedDisplay">20</span> - <span id="maxSpeedDisplay">60</span>
+                    </span>
+                </label>
+
+                <!-- Minimum Speed Control Element Slider Track -->
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <span style="font-size: 11px; color: #666; font-weight: bold;">Minimum Initial Speed</span>
+                    <input type="range" id="createMinSpeed" min="0" max="300" step="5" value="20" 
+                        style="width: 100%; cursor: pointer;" oninput="updateMinSpeedConstraint(this.value)">
+                </div>
+
+                <!-- Maximum Speed Control Element Slider Track -->
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <span style="font-size: 11px; color: #666; font-weight: bold;">Maximum Initial Speed</span>
+                    <input type="range" id="createInitialSpeed" min="0" max="300" step="5" value="60" 
+                        style="width: 100%; cursor: pointer;" oninput="updateMaxSpeedConstraint(this.value)">
                 </div>
             </div>
-            <div class="toggle-row">
-                <label for="autoStartToggle">Auto-start when full</label>
-                <label class="toggle-switch">
-                    <input type="checkbox" id="autoStartToggle">
-                    <span class="toggle-slider"></span>
-                </label>
+                </div>
             </div>
-            <div class="toggle-row" title="Optional Fire Rules (Compendium p.43): each fiery hit adds its fire modifier, which keeps counting for its burn duration; a fire starts on 2d at or under the total">
-                <label for="altBurnModsToggle">Alternate burn mods (optional fire rules)</label>
-                <label class="toggle-switch">
-                    <input type="checkbox" id="altBurnModsToggle">
-                    <span class="toggle-slider"></span>
-                </label>
-            </div>
-            <div class="modal-row">
-                <label for="actionTimeLimitSelect">Action Time Limit</label>
-                <select id="actionTimeLimitSelect">
-                    <option value="30">30 seconds</option>
-                    <option value="60">1 minute</option>
-                    <option value="300">5 minutes</option>
-                    <option value="900">15 minutes</option>
-                    <option value="1800">30 minutes</option>
-                    <option value="3600">1 hour</option>
-                    <option value="7200">2 hours</option>
-                    <option value="14400">4 hours</option>
-                    <option value="28800">8 hours</option>
-                    <option value="86400">1 day</option>
-                    <option value="604800">1 week</option>
-                    <option value="" selected>No limit (wait forever)</option>
-                </select>
-            </div>
-            <div style="font-size:12px; color:#666; margin:-6px 0 12px 0;">
-                A player who takes longer than this to choose a speed, move or fire is skipped. Players agree to it when they join.
-            </div>
-
-            <!-- 
-            <div class="modal-form-group" style="display: flex; flex-direction: column; gap: 5px; margin-bottom: 15px;">
-                <label for="createInitialSpeed" style="font-weight: 600; font-size: 0.95rem;">Max Initial Speed (MPH): <span id="initialSpeedDisplay" style="color: #007acc; font-weight: bold;">60</span></label>
-                <input type="range" id="createInitialSpeed" min="0" max="300" step="5" value="60" style="width: 100%; cursor: pointer;" oninput="document.getElementById('initialSpeedDisplay').textContent = this.value">
-            </div> -->
-
-            <div class="modal-form-group" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 15px;">
-            <!-- Combined Label Anchor Display -->
-            <label style="font-weight: 600; font-size: 0.95rem; margin-bottom: -4px;">
-                Initial Speed Limits (MPH): 
-                <span style="color: #007acc; font-weight: bold;">
-                    <span id="minSpeedDisplay">20</span> - <span id="maxSpeedDisplay">60</span>
-                </span>
-            </label>
-
-            <!-- Minimum Speed Control Element Slider Track -->
-            <div style="display: flex; flex-direction: column; gap: 4px;">
-                <span style="font-size: 11px; color: #666; font-weight: bold;">Minimum Initial Speed</span>
-                <input type="range" id="createMinSpeed" min="0" max="300" step="5" value="20" 
-                    style="width: 100%; cursor: pointer;" oninput="updateMinSpeedConstraint(this.value)">
-            </div>
-
-            <!-- Maximum Speed Control Element Slider Track -->
-            <div style="display: flex; flex-direction: column; gap: 4px;">
-                <span style="font-size: 11px; color: #666; font-weight: bold;">Maximum Initial Speed</span>
-                <input type="range" id="createInitialSpeed" min="0" max="300" step="5" value="60" 
-                    style="width: 100%; cursor: pointer;" oninput="updateMaxSpeedConstraint(this.value)">
-            </div>
-        </div>
-
-            <div class="modal-buttons-stacked">
-                <button class="btn-confirm" onclick="confirmCreateGame()">Create Game</button>
+            <div class="modal-buttons">
                 <button class="btn-cancel" onclick="closeCreateGameDialog()">Cancel</button>
+                <button class="btn-confirm" onclick="confirmCreateGame()">Create Game</button>
             </div>
         </div>
     </div>
@@ -973,7 +998,7 @@
                     <!-- What the chosen design is: the Walkaround lines from the Designer's record sheet -->
                     <div id="joinDesignWalkaround" style="display:none; background:#f4f4f9; border-radius:6px; padding:10px 12px; font-size:13px; box-sizing:border-box;">
                         <strong>Walkaround</strong>
-                        <div id="joinDesignWalkaroundText" style="margin-top:6px; font-family:monospace; white-space:pre-line; line-height:1.5; color:#333;"></div>
+                        <div id="joinDesignWalkaroundText" style="margin-top:6px; white-space:normal; line-height:1.45; color:#333;"></div>
                     </div>
                 </div>
     
@@ -2416,7 +2441,8 @@
                 const data = await response.json();
                 const lines = (data.lines || []).slice();
                 if (data.top_speed != null) lines.push(`Top Speed: ${data.top_speed} mph`);
-                text.textContent = lines.join('\n');
+                // one running paragraph, items separated by commas, wrapping as the box needs (not one item per line)
+                text.textContent = lines.map(l => String(l).trim().replace(/,$/, '')).filter(Boolean).join(', ');
                 box.style.display = 'block';
             } catch (err) {
                 console.error('Could not load the design walkaround:', err);
@@ -3138,16 +3164,32 @@
             return segs.length > 0 && segs.every(s => s.dp <= 0);
         }
 
+        // The component armor around one item (a weapon id, 'engine', 'gas_tank' or a crew id), drawn before the item's own boxes.
+        // Armor that covers several items is drawn with the first of them only (drawn: a Set shared over one redraw).
+        function mcCompArmor(st, id, drawn) {
+            const out = { segs: [], tips: [], dp: 0, max: 0 };
+            for (const ca of st.component_armor || []) {
+                if ((ca.covers || []).includes(id) && !drawn.has(ca.id)) {
+                    drawn.add(ca.id);
+                    out.segs.push({ max: ca.max, dp: ca.dp, cls: ca.kind === 'metal' ? 'metal' : 'ca' });
+                    out.dp += ca.dp; out.max += ca.max;
+                    out.tips.push(`component armor (${ca.kind}${ca.covers.length > 1 ? ', shared' : ''}): ${ca.dp} of ${ca.max} DP`);
+                }
+            }
+            return out;
+        }
+
         // Weapons spread along an area: side by side (horizontal) or stacked (vertical)
-        function mcWeapons(svg, list, x, y, w, h, horizontal) {
+        function mcWeapons(svg, st, drawnCA, list, x, y, w, h, horizontal) {
             if (!list.length) return;
             const n = list.length;
             list.forEach((wp, i) => {
                 const bx = horizontal ? x + i * w / n : x, by = horizontal ? y : y + i * h / n;
                 const bw = horizontal ? w / n : w, bh = horizontal ? h : h / n;
                 const dead = (wp.dp || 0) <= 0;
-                mcBoxes(svg, bx, by, bw, bh, [{ max: wp.max, dp: wp.dp, cls: '' }], mcAbbrev(wp.name),
-                        `${wp.name} (${wp.side}): ${wp.dp} of ${wp.max} DP${dead ? ' - DESTROYED' : ''}`, { dead });
+                const ca = mcCompArmor(st, wp.id, drawnCA);
+                mcBoxes(svg, bx, by, bw, bh, [...ca.segs, { max: wp.max, dp: wp.dp, cls: '' }], mcAbbrev(wp.name),
+                        `${wp.name} (${wp.side}): ${wp.dp} of ${wp.max} DP${dead ? ' - DESTROYED' : ''}` + (ca.tips.length ? '\n' + ca.tips.join('\n') : ''), { dead });
             });
         }
 
@@ -3215,35 +3257,29 @@
             mcBoxes(svg, 36, 77, 23, 199, mcArmorSegments(armor.left), mcArmorShort('L', armor.left), mcArmorTip('Left', armor.left), { dead: mcArmorDead(armor.left) });
             mcBoxes(svg, 161, 77, 23, 199, mcArmorSegments(armor.right), mcArmorShort('R', armor.right), mcArmorTip('Right', armor.right), { dead: mcArmorDead(armor.right) });
 
-            // weapons by facing
+            // weapons by facing, each with any component armor around it (the yellow boxes)
+            const drawnCA = new Set();
             const on = side => (st.weapons || []).filter(w => w.side === side);
-            mcWeapons(svg, on('front'), 83, 77, 54, 24, true);
-            mcWeapons(svg, on('back'), 83, 253, 54, 23, true);
-            mcWeapons(svg, on('left'), 61, 77, 20, 199, false);
-            mcWeapons(svg, on('right'), 139, 77, 20, 199, false);
+            mcWeapons(svg, st, drawnCA, on('front'), 83, 77, 54, 24, true);
+            mcWeapons(svg, st, drawnCA, on('back'), 83, 253, 54, 23, true);
+            mcWeapons(svg, st, drawnCA, on('left'), 61, 77, 20, 199, false);
+            mcWeapons(svg, st, drawnCA, on('right'), 139, 77, 20, 199, false);
 
-            // power plant
+            // power plant, with its component armor
             if (st.engine) {
                 const dead = st.engine.dp <= 0;
-                mcBoxes(svg, 83, 103, 54, 32, [{ max: st.engine.max, dp: st.engine.dp, cls: '' }], `PP ${st.engine.dp}/${st.engine.max}`,
-                        `Power plant: ${st.engine.dp} of ${st.engine.max} DP${dead ? ' - DESTROYED' : ''}`, { dead });
+                const ca = mcCompArmor(st, 'engine', drawnCA);
+                mcBoxes(svg, 83, 103, 54, 32, [...ca.segs, { max: st.engine.max, dp: st.engine.dp, cls: '' }],
+                        `PP ${st.engine.dp}/${st.engine.max}` + (ca.max ? ` CA${ca.dp}/${ca.max}` : ''),
+                        `Power plant: ${st.engine.dp} of ${st.engine.max} DP${dead ? ' - DESTROYED' : ''}` + (ca.tips.length ? '\n' + ca.tips.join('\n') : ''), { dead });
             }
 
             // crew, each with the component armor that covers them (armor shared by two crew is drawn with the first)
             const crew = st.crew || [];
-            const drawnCA = new Set();
             crew.forEach((c, i) => {
                 const h = 58 / Math.max(1, crew.length), y = 137 + i * h;
-                const segs = [], tips = [];
-                let caDp = 0, caMax = 0;
-                for (const ca of st.component_armor || []) {
-                    if ((ca.covers || []).includes(c.id) && !drawnCA.has(ca.id)) {
-                        drawnCA.add(ca.id);
-                        segs.push({ max: ca.max, dp: ca.dp, cls: ca.kind === 'metal' ? 'metal' : 'ca' });
-                        caDp += ca.dp; caMax += ca.max;
-                        tips.push(`component armor (${ca.kind}${ca.covers.length > 1 ? ', shared' : ''}): ${ca.dp} of ${ca.max} DP`);
-                    }
-                }
+                const ca = mcCompArmor(st, c.id, drawnCA);
+                const segs = ca.segs, tips = ca.tips, caDp = ca.dp, caMax = ca.max;
                 segs.push({ max: c.max, dp: c.dp, cls: '' });
                 if (c.body_armor) tips.push(`body armor: ${c.body_armor} left`);
                 if (c.impact_armor) tips.push(`impact armor: ${c.impact_armor} left`);
@@ -3257,14 +3293,16 @@
             // top and underbody armor, each with any weapons mounted there
             mcBoxes(svg, 83, 197, 27, 16, mcArmorSegments(armor.top), mcArmorShort('T', armor.top), mcArmorTip('Top', armor.top), { dead: mcArmorDead(armor.top) });
             mcBoxes(svg, 110, 197, 27, 16, mcArmorSegments(armor.underbody), mcArmorShort('U', armor.underbody), mcArmorTip('Underbody', armor.underbody), { dead: mcArmorDead(armor.underbody) });
-            mcWeapons(svg, on('top'), 83, 214, 27, 16, false);
-            mcWeapons(svg, on('underbody'), 110, 214, 27, 16, false);
+            mcWeapons(svg, st, drawnCA, on('top'), 83, 214, 27, 16, false);
+            mcWeapons(svg, st, drawnCA, on('underbody'), 110, 214, 27, 16, false);
 
-            // gas tank
+            // gas tank, with its component armor
             if (st.gas_tank) {
                 const dead = st.gas_tank.dp <= 0;
-                mcBoxes(svg, 83, 231, 54, 21, [{ max: st.gas_tank.max, dp: st.gas_tank.dp, cls: '' }], `GT ${st.gas_tank.dp}/${st.gas_tank.max}`,
-                        `Gas tank: ${st.gas_tank.dp} of ${st.gas_tank.max} DP${dead ? ' - DESTROYED' : ''}`, { dead });
+                const ca = mcCompArmor(st, 'gas_tank', drawnCA);
+                mcBoxes(svg, 83, 231, 54, 21, [...ca.segs, { max: st.gas_tank.max, dp: st.gas_tank.dp, cls: '' }],
+                        `GT ${st.gas_tank.dp}/${st.gas_tank.max}` + (ca.max ? ` CA${ca.dp}/${ca.max}` : ''),
+                        `Gas tank: ${st.gas_tank.dp} of ${st.gas_tank.max} DP${dead ? ' - DESTROYED' : ''}` + (ca.tips.length ? '\n' + ca.tips.join('\n') : ''), { dead });
             }
         }
 

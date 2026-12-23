@@ -33,6 +33,7 @@ Internal damage depends on the source:
                       side and hits its armor from the inside: the INNER armor, then the OUTER armor. Beyond that it
                       is lost. Natural 6s wear only the armor the shot came in through.
 
+Component armor (on a side's weapons, the power plant, the gas tank or crew) is used up before what it covers, for both sources.
 Crew have CREW_BASE_DP each. Component armor around crew is used up first, for both sources. Personal armor comes
 next and wears away like plastic: body armor (3 dp) and improved body armor (6 dp) protect against gunfire only;
 impact armor (6 dp) protects against collisions and gunfire. Against gunfire a crew member's body armor takes the
@@ -157,17 +158,30 @@ def build_damage_state(design):
         if len(units) > len(state['crew']):
             notes.append(f"{len(units) - len(state['crew'])} {label} item(s) with no crew member left to wear them")
 
-    for k in range(20):                                                   # component armor around the crew
+    for k in range(20):                                                   # component armor: around the weapons on a side, the power plant, the gas tank or crew
         kind_name, points = d.get(f'self.ca_type_{k}'), _int(d.get(f'self.ca_count_qty_{k}'))
         if not kind_name or points <= 0:
             continue
-        facing = str(d.get(f'self.ca_facing_{k}', '')).lower()
-        wants_both = 'both' in facing or ('driver' in facing and 'gunner' in facing)
-        covers = [c['id'] for c in state['crew'] if c['title'].lower() in facing or (wants_both and c['title'].lower() in ('driver', 'gunner'))]
+        facing = str(d.get(f'self.ca_facing_{k}', '')).strip().lower()
+        side = SIDE_ALIASES.get(facing)
+        if side:
+            covers = [w['id'] for w in state['weapons'] if w['side'] == side]
+            what = f'no weapon on the {side}'
+        elif facing in ('power plant', 'engine'):
+            covers, what = (['engine'] if state['engine'] else []), 'no power plant'
+        elif facing == 'gas tank':
+            covers, what = (['gas_tank'] if state['gas_tank'] else []), 'no gas tank'
+        else:
+            wants_both = 'both' in facing or ('driver' in facing and 'gunner' in facing)
+            covers = [c['id'] for c in state['crew'] if c['title'].lower() in facing or (wants_both and c['title'].lower() in ('driver', 'gunner'))]
+            what = 'no crew member matches'
         if not covers:
-            notes.append(f"component armor {k} ({facing!r}): no crew member matches, ignored")
+            notes.append(f"component armor {k} ({facing!r}): {what}, ignored")
             continue
-        state['component_armor'].append({'id': f'ca-{k + 1}', 'kind': armor_kind(kind_name), 'dp': points, 'max': points, 'covers': covers})
+        pool = {'id': f'ca-{k + 1}', 'kind': armor_kind(kind_name), 'dp': points, 'max': points, 'covers': covers}
+        if side:
+            pool['side'] = side
+        state['component_armor'].append(pool)
     if state['ramplate'] and not front_armor_allocated(d):
         state['ramplate']['working'] = False
         notes.append('ramplate with no front armor: destroyed from the start')
@@ -234,6 +248,26 @@ def _hit_crew(state, crew, damage, source, sixes=0):
     return taken, damage
 
 
+def _hit_item(state, item, item_id, damage, source, sixes=0):
+    """A weapon, the power plant or the gas tank takes a hit: any component armor around it first, then the item.
+    Returns (taken, left_over). Armor around an item that is already destroyed no longer stops anything."""
+    taken = 0
+    if item['dp'] > 0:
+        for pool in state['component_armor']:
+            if item_id in pool['covers'] and pool['dp'] > 0 and damage > 0:
+                a, damage = _armor_absorb(pool, damage, source, sixes)
+                taken += a
+    a = _take(item, max(0, damage))
+    return taken + a, damage - a
+
+
+def _hit_part(state, part, damage, source, sixes=0):
+    """The engine or the gas tank ('engine' / 'gas_tank'), with its component armor. Returns what is left over."""
+    if not state[part]:
+        return damage
+    return _hit_item(state, state[part], part, damage, source, sixes)[1]
+
+
 def _spread(items, damage, absorb, alive):
     """Shares damage evenly among the items still alive, re-sharing what the destroyed ones cannot take. Returns what is left."""
     while damage > 0:
@@ -273,8 +307,8 @@ def _internal_targets(state):
 def _internal_gunfire(state, side, damage, sixes, rng):
     weapons = _weapons_on(state, side)
     if weapons and damage > 0:
-        w = rng.choice(weapons)                                       # one weapon takes all it can ...
-        damage -= _take(w, damage)
+        w = rng.choice(weapons)                                       # one weapon (with its component armor) takes all it can ...
+        damage = _hit_item(state, w, w['id'], damage, 'gunfire', sixes)[1]
         if damage <= 0:
             return 0                                                  # ... and if it survives, that is all
     if damage <= 0:
@@ -285,10 +319,8 @@ def _internal_gunfire(state, side, damage, sixes, rng):
     if not targets:
         return damage
     pick = rng.choice(targets)
-    if pick == 'engine':
-        return damage - _take(state['engine'], damage)
-    if pick == 'gas_tank':
-        return damage - _take(state['gas_tank'], damage)
+    if pick in ('engine', 'gas_tank'):
+        return _hit_part(state, pick, damage, 'gunfire', sixes)
     return _hit_crew(state, rng.choice(_alive_crew(state)), damage, 'gunfire', sixes)[1]
 
 
@@ -307,7 +339,7 @@ def _internal_in_line(state, side, damage, source, sixes=0):
                 if damage > 0:
                     damage = _hit_crew(state, c, damage, source, sixes)[1]
         elif state[part]:
-            damage -= _take(state[part], damage)
+            damage = _hit_part(state, part, damage, source, sixes)
     return damage
 
 
@@ -319,7 +351,7 @@ def _internal_gunfire_in_line(state, side, damage, sixes):
 def _internal_collision_in_line(state, side, damage):
     """Front or back: one item at a time - the weapons on that facing, then the internal components in line."""
     for w in _weapons_on(state, side):
-        damage -= _take(w, damage)
+        damage = _hit_item(state, w, w['id'], damage, 'collision')[1]
     return _internal_in_line(state, side, damage, 'collision')
 
 
@@ -330,14 +362,14 @@ def _crew_area_absorb(state, share):
 
 def _internal_collision_shared(state, side, damage):
     """Sides (and top/underbody): the weapons on that side share it until all are destroyed, then the engine, crew area and gas tank share it."""
-    damage = _spread(_weapons_on(state, side), damage, _take, lambda w: w['dp'] > 0)
+    damage = _spread(_weapons_on(state, side), damage, lambda w, s: _hit_item(state, w, w['id'], s, 'collision')[0], lambda w: w['dp'] > 0)
     if damage > 0 and not _weapons_on(state, side):
         parts = _internal_targets(state)
 
         def absorb(part, share):
             if part == 'crew':
                 return _crew_area_absorb(state, share)
-            return _take(state[part], share)
+            return _hit_item(state, state[part], part, share, 'collision')[0]
         damage = _spread(parts, damage, absorb, lambda part: part in _internal_targets(state))
     return damage
 

@@ -5479,28 +5479,96 @@ class Python_Designer():
         self.personal_equipment_list = []
         entry_dict: dict = {"Item": "Personal Equipment",                      "Cost": "0",    "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "- - - Melee Weapons - - -	",             "Cost": "0",    "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        entry_dict: dict = {"Item": "- - - Equipment - - -",                   "Cost": "0",    "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Axe",                                     "Cost": "50",   "GE": "3",   "Weight":   "4", "To-Hit": "9",   "Damage": "1d",     "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        entry_dict: dict = {"Item": "Body Armor",                              "Cost": "250",  "GE": "0",   "Weight":  "10", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "+3DP"}
         self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Bowie Knife / Bayonet",                   "Cost": "50",   "GE": "1",   "Weight": "0.5", "To-Hit": "8",   "Damage": "1d-2",   "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        entry_dict: dict = {"Item": "Body Armor, Blended",                     "Cost": "750",  "GE": "5",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "+3DP, looks like normal clothing"}
         self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Chainsaw",                                "Cost": "150",  "GE": "4",   "Weight":  "15", "To-Hit": "9",   "Damage": "1d+1",   "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        entry_dict: dict = {"Item": "Body Armor, Improved",                    "Cost": "1500", "GE": "1",   "Weight":  "25", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "+6DP; reflex reduced by 1"}
         self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Hatchet",                                 "Cost": "25",   "GE": "1",   "Weight":   "2", "To-Hit": "8",   "Damage": "1d-2",   "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        entry_dict: dict = {"Item": "Body Armor, Improved, Blended",           "Cost": "5000", "GE": "1",   "Weight":  "10", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "+6DP; reflex reduced by 1', looks like clothing"}
         self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Knife",                                   "Cost": "25",   "GE": "1",   "Weight": "0.5", "To-Hit": "5",   "Damage": "1d-4",   "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        entry_dict: dict = {"Item": "Impact Armor",                            "Cost": "2000", "GE": "1",   "Weight":  "25", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "+6DP, protects against collisions and falls"}
         self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Machete",                                 "Cost": "75",   "GE": "2",   "Weight":   "3", "To-Hit": "7",   "Damage": "1d-3",   "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        entry_dict: dict = {"Item": "Spiked Armor",                            "Cost": "100",  "GE": "1",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Spear",                                   "Cost": "50",   "GE": "3",   "Weight":   "5", "To-Hit": "7",   "Damage": "1d-2",   "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        entry_dict: dict = {"Item": "Fireproof Suit",                          "Cost": "500",  "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Sword",                                   "Cost": "200",  "GE": "2",   "Weight":   "3", "To-Hit": "7",   "Damage": "1d-1",   "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        entry_dict: dict = {"Item": "Flak Jacket",                             "Cost": "150",  "GE": "3",   "Weight":   "5", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "+3DP on 1-4 on 1d; Can wear over body armor"}
         self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "",                                        "Cost": "0",    "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        entry_dict: dict = {"Item": "Gas Mask",                                "Cost": "30",   "GE": "1",   "Weight":   "3", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "- - - Firepower Weapons - - -",           "Cost": "0",    "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        entry_dict: dict = {"Item": "Gas Mask, No Paint",                      "Cost": "50",   "GE": "1",   "Weight":   "3", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Ammo Clip",                               "Cost": "50",   "GE": "0.5", "Weight":   "1", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "Must buy ammo separately"}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "SMG and GL Ammo Clip",                    "Cost": "50",   "GE": "1",   "Weight":   "2", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "Must buy ammo separately"}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Extended Ammo Clip",                      "Cost": "80",   "GE": "1",   "Weight":   "1", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "Must buy ammo separately, holds 2x normal ammo"}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "SMG Extended Ammo Clip",                  "Cost": "80",   "GE": "2",   "Weight":   "2", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "Must buy ammo separately, holds 2x normal ammo"}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Anti-Toxin Kit",                          "Cost": "25",   "GE": "0.5", "Weight": "0.5", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Backpack",                                "Cost": "40",   "GE": "5",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "Carries 5 extra GE"}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Arm. Battle Vest/BA Combo",               "Cost": "475",  "GE": "3",   "Weight":  "15", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Battle Vest",                             "Cost": "75",   "GE": "3",   "Weight":   "5", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "Holds 1 pistol, 2 grenades, 2 ammo clips, 1 knife."}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Battle Vest, Armored",                    "Cost": "225",  "GE": "3",   "Weight":   "5", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "Same as BV, +3 DP, takes damage on 1-4 on 1d"}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Duellist's Shades",                       "Cost": "25",   "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "Acts like tinted windshield"}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Folding Stock",                           "Cost": "10",   "GE": "1",   "Weight":   "3", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Hazard Detector",                         "Cost": "250",  "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "IFF Sender	100",                          "Cost": "1",    "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "IR Goggles",                              "Cost": "750",  "GE": "1",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Laser Targeting Scope",                   "Cost": "500",  "GE": "1",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "+1 to hit; may be tuned to rockets"}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Light Intensifier Goggles",               "Cost": "300",  "GE": "1",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Light Intensifier Goggles/Gas Mask",      "Cost": "400",  "GE": "1",   "Weight":   "3", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Limpet Mine",                             "Cost": "60",   "GE": "1",   "Weight":   "3", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "1d+1 damage"}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Limpet Mine, Heavy",                      "Cost": "250",  "GE": "2",   "Weight":  "10", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "3d damage"}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Medikit",                                 "Cost": "1000", "GE": "0",   "Weight":  "50", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "3 DP, 50 lbs; takes 1 vehicular space"}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Portable Fire Extiguisher",               "Cost": "150",  "GE": "3",   "Weight":  "20", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "Puts out fire on a 1-2 on 1d6"}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Portable Medikit",                        "Cost": "750",  "GE": "3",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "Worn like a backpack"}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Mini-Mechanic",                           "Cost": "50",   "GE": "1",   "Weight": "0.5", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "- - - Ranged Weapons - - -",              "Cost": "0",    "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Light Pistol",                            "Cost": "83",   "GE": "1",   "Weight":   "1", "To-Hit": "8",   "Damage": "1 hit",  "Shots": "8",  "CPS": "1",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)                        #Loaded
+        entry_dict: dict = {"Item": "Light Pistol with HP Ammo",               "Cost": "91",   "GE": "1",   "Weight":   "1", "To-Hit": "8",   "Damage": "2 hits", "Shots": "8",  "CPS": "2",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)                        #Loaded
+        entry_dict: dict = {"Item": "Heavy Pistol",                            "Cost": "108",  "GE": "1",   "Weight":   "3", "To-Hit": "7",   "Damage": "2 hits", "Shots": "8",  "CPS": "1",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)                        #Loaded
+        entry_dict: dict = {"Item": "Heavy Pistol with HP Ammo",               "Cost": "116",  "GE": "1",   "Weight":   "3", "To-Hit": "7",   "Damage": "3 hits", "Shots": "8",  "CPS": "2",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)                        #Loaded
+        entry_dict: dict = {"Item": "Rifle",                                   "Cost": "140",  "GE": "2",   "Weight":  "10", "To-Hit": "7",   "Damage": "3 hits", "Shots": "20", "CPS": "1",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)                        #Loaded
+        entry_dict: dict = {"Item": "Rifle w/HP Ammo",                         "Cost": "160",  "GE": "2",   "Weight":  "10", "To-Hit": "7",   "Damage": "4 hits", "Shots": "20", "CPS": "2",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)                        #Loaded
+        entry_dict: dict = {"Item": "Shotgun",                                 "Cost": "130",  "GE": "2",   "Weight":   "8", "To-Hit": "6",   "Damage": "2 hits", "Shots": "10", "CPS": "1",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)                        #Loaded
+        entry_dict: dict = {"Item": "Double-Barrel Shotgun",                   "Cost": "220",  "GE": "3",   "Weight":  "12", "To-Hit": "6",   "Damage": "2 hits", "Shots": "10", "CPS": "1",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)                        #Loaded
+        entry_dict: dict = {"Item": "Submachine Gun",                          "Cost": "370",  "GE": "2",   "Weight":   "9", "To-Hit": "6",   "Damage": "1d",     "Shots": "10", "CPS": "12",  "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)                        #Loaded
+        entry_dict: dict = {"Item": "Submachine Gun w/HP Ammo",                "Cost": "490",  "GE": "2",   "Weight":   "9", "To-Hit": "6",   "Damage": "1d+1",   "Shots": "10", "CPS": "24",  "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)                        #Loaded
         entry_dict: dict = {"Item": "Portable Flamethrower",                   "Cost": "875",  "GE": "5",   "Weight":  "75", "To-Hit": "6",   "Damage": "1d",     "Shots": "5",  "CPS": "25",  "WPS": "5",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)                        #Loaded
         entry_dict: dict = {"Item": "Portable Flamethrower, HT Fuel",          "Cost": "1250", "GE": "5",   "Weight":  "87.5", "To-Hit": "6", "Damage": "1d+2",   "Shots": "5",  "CPS": "100", "WPS": "7.5", "Notes": ""}
@@ -5533,29 +5601,9 @@ class Python_Designer():
         self.personal_equipment_list.append(entry_dict)                        #Loaded
         entry_dict: dict = {"Item": "Needle Gun",                              "Cost": "120",  "GE": "2",   "Weight":   "6", "To-Hit": "6",   "Damage": "",       "Shots": "20", "CPS": "1",   "WPS": "0",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)                        #Loaded
-        entry_dict: dict = {"Item": "Rifle",                                   "Cost": "140",  "GE": "2",   "Weight":  "10", "To-Hit": "7",   "Damage": "3 hits", "Shots": "20", "CPS": "1",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)                        #Loaded
-        entry_dict: dict = {"Item": "Rifle w/HP Ammo",                         "Cost": "160",  "GE": "2",   "Weight":  "10", "To-Hit": "7",   "Damage": "4 hits", "Shots": "20", "CPS": "2",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)                        #Loaded
-        entry_dict: dict = {"Item": "Shotgun",                                 "Cost": "130",  "GE": "2",   "Weight":   "8", "To-Hit": "6",   "Damage": "2 hits", "Shots": "10", "CPS": "1",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)                        #Loaded
-        entry_dict: dict = {"Item": "Double-Barrel Shotgun",                   "Cost": "220",  "GE": "3",   "Weight":  "12", "To-Hit": "6",   "Damage": "2 hits", "Shots": "10", "CPS": "1",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)                        #Loaded
         entry_dict: dict = {"Item": "Stun Gun",                                "Cost": "750",  "GE": "2",   "Weight":  "15", "To-Hit": "7",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Submachine Gun",                          "Cost": "370",  "GE": "2",   "Weight":   "9", "To-Hit": "6",   "Damage": "1d",     "Shots": "10", "CPS": "12",  "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)                        #Loaded
-        entry_dict: dict = {"Item": "Submachine Gun w/HP Ammo",                "Cost": "490",  "GE": "2",   "Weight":   "9", "To-Hit": "6",   "Damage": "1d+1",   "Shots": "10", "CPS": "24",  "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)                        #Loaded
         entry_dict: dict = {"Item": "Derringer",                               "Cost": "31",   "GE": "0",   "Weight": "0.5", "To-Hit": "8",   "Damage": "2 hits", "Shots": "1",  "CPS": "1",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)                        #Loaded
-        entry_dict: dict = {"Item": "Light Pistol",                            "Cost": "83",   "GE": "1",   "Weight":   "1", "To-Hit": "8",   "Damage": "1 hit",  "Shots": "8",  "CPS": "1",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)                        #Loaded
-        entry_dict: dict = {"Item": "Light Pistol with HP Ammo",               "Cost": "91",   "GE": "1",   "Weight":   "1", "To-Hit": "8",   "Damage": "2 hits", "Shots": "8",  "CPS": "2",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)                        #Loaded
-        entry_dict: dict = {"Item": "Heavy Pistol",                            "Cost": "108",  "GE": "1",   "Weight":   "3", "To-Hit": "7",   "Damage": "2 hits", "Shots": "8",  "CPS": "1",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)                        #Loaded
-        entry_dict: dict = {"Item": "Heavy Pistol with HP Ammo",               "Cost": "116",  "GE": "1",   "Weight":   "3", "To-Hit": "7",   "Damage": "3 hits", "Shots": "8",  "CPS": "2",   "WPS": "0",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)                        #Loaded
         entry_dict: dict = {"Item": "Gauss Pistol",                            "Cost": "600",  "GE": "1",   "Weight":   "2", "To-Hit": "6",   "Damage": "1d-2",   "Shots": "20", "CPS": "5",   "WPS": "0",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)                        #Loaded
@@ -5597,7 +5645,23 @@ class Python_Designer():
         self.personal_equipment_list.append(entry_dict)
         entry_dict: dict = {"Item": "Stinger SAM w/AP Ammo",                   "Cost": "1500", "GE": "5",   "Weight":  "30", "To-Hit": "7/9", "Damage": "4d+4",   "Shots": "1",  "CPS": "0",   "WPS": "0",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "",                                        "Cost": "0",    "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        entry_dict: dict = {"Item": "- - - Melee Weapons - - -	",             "Cost": "0",    "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Axe",                                     "Cost": "50",   "GE": "3",   "Weight":   "4", "To-Hit": "9",   "Damage": "1d",     "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Bowie Knife / Bayonet",                   "Cost": "50",   "GE": "1",   "Weight": "0.5", "To-Hit": "8",   "Damage": "1d-2",   "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Chainsaw",                                "Cost": "150",  "GE": "4",   "Weight":  "15", "To-Hit": "9",   "Damage": "1d+1",   "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Hatchet",                                 "Cost": "25",   "GE": "1",   "Weight":   "2", "To-Hit": "8",   "Damage": "1d-2",   "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Knife",                                   "Cost": "25",   "GE": "1",   "Weight": "0.5", "To-Hit": "5",   "Damage": "1d-4",   "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Machete",                                 "Cost": "75",   "GE": "2",   "Weight":   "3", "To-Hit": "7",   "Damage": "1d-3",   "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Spear",                                   "Cost": "50",   "GE": "3",   "Weight":   "5", "To-Hit": "7",   "Damage": "1d-2",   "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        self.personal_equipment_list.append(entry_dict)
+        entry_dict: dict = {"Item": "Sword",                                   "Cost": "200",  "GE": "2",   "Weight":   "3", "To-Hit": "7",   "Damage": "1d-1",   "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)
         entry_dict: dict = {"Item": "- - - Grenades - - -",                    "Cost": "0",    "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)
@@ -5649,71 +5713,7 @@ class Python_Designer():
         self.personal_equipment_list.append(entry_dict)
         entry_dict: dict = {"Item": "",                                        "Cost": "0",    "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "- - - Equipment - - -",                   "Cost": "0",    "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Ammo Clip",                               "Cost": "50",   "GE": "0.5", "Weight":   "1", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "Must buy ammo separately"}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "SMG and GL Ammo Clip",                    "Cost": "50",   "GE": "1",   "Weight":   "2", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "Must buy ammo separately"}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Extended Ammo Clip",                      "Cost": "80",   "GE": "1",   "Weight":   "1", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "Must buy ammo separately, holds 2x normal ammo"}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "SMG Extended Ammo Clip",                  "Cost": "80",   "GE": "2",   "Weight":   "2", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "Must buy ammo separately, holds 2x normal ammo"}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Anti-Toxin Kit",                          "Cost": "25",   "GE": "0.5", "Weight": "0.5", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Backpack",                                "Cost": "40",   "GE": "5",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "Carries 5 extra GE"}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Arm. Battle Vest/BA Combo",               "Cost": "475",  "GE": "3",   "Weight":  "15", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Battle Vest",                             "Cost": "75",   "GE": "3",   "Weight":   "5", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "Holds 1 pistol, 2 grenades, 2 ammo clips, 1 knife."}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Battle Vest, Armored",                    "Cost": "225",  "GE": "3",   "Weight":   "5", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "Same as BV, +3 DP, takes damage on 1-4 on 1d"}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Body Armor",                              "Cost": "250",  "GE": "0",   "Weight":  "10", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "+3DP"}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Body Armor, Blended",                     "Cost": "750",  "GE": "5",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "+3DP, looks like normal clothing"}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Body Armor, Improved",                    "Cost": "1500", "GE": "1",   "Weight":  "25", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "+6DP; reflex reduced by 1"}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Body Armor, Improved, Blended",           "Cost": "5000", "GE": "1",   "Weight":  "10", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "+6DP; reflex reduced by 1', looks like clothing"}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Impact Armor",                            "Cost": "2000", "GE": "1",   "Weight":  "25", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "+6DP, protects against collisions and falls"}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Spiked Armor",                            "Cost": "100",  "GE": "1",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Duellist's Shades",                       "Cost": "25",   "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "Acts like tinted windshield"}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Fireproof Suit",                          "Cost": "500",  "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Flak Jacket",                             "Cost": "150",  "GE": "3",   "Weight":   "5", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "+3DP on 1-4 on 1d; Can wear over body armor"}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Folding Stock",                           "Cost": "10",   "GE": "1",   "Weight":   "3", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Gas Mask",                                "Cost": "30",   "GE": "1",   "Weight":   "3", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Gas Mask, No Paint",                      "Cost": "50",   "GE": "1",   "Weight":   "3", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Hazard Detector",                         "Cost": "250",  "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "IFF Sender	100",                          "Cost": "1",    "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "IR Goggles",                              "Cost": "750",  "GE": "1",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Laser Targeting Scope",                   "Cost": "500",  "GE": "1",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "+1 to hit; may be tuned to rockets"}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Light Intensifier Goggles",               "Cost": "300",  "GE": "1",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Light Intensifier Goggles/Gas Mask",      "Cost": "400",  "GE": "1",   "Weight":   "3", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Limpet Mine",                             "Cost": "60",   "GE": "1",   "Weight":   "3", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "1d+1 damage"}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Limpet Mine, Heavy",                      "Cost": "250",  "GE": "2",   "Weight":  "10", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "3d damage"}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Medikit",                                 "Cost": "1000", "GE": "0",   "Weight":  "50", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "3 DP, 50 lbs; takes 1 vehicular space"}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Portable Medikit",                        "Cost": "750",  "GE": "3",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "Worn like a backpack"}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Mini-Mechanic",                           "Cost": "50",   "GE": "1",   "Weight": "0.5", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
+        entry_dict: dict = {"Item": "- - - Pedestrian Dischargers - - -",      "Cost": "0",    "GE": "0",   "Weight":   "0", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)
         entry_dict: dict = {"Item": "Pedestrian Chaff Discharger",             "Cost": "75",   "GE": "2",   "Weight":   "5", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)
@@ -5744,8 +5744,6 @@ class Python_Designer():
         entry_dict: dict = {"Item": "Pedestrian Smoke Discharger",             "Cost": "75",   "GE": "2",   "Weight":   "5", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)
         entry_dict: dict = {"Item": "Pedestrian Tear Gas Discharger",          "Cost": "100",  "GE": "2",   "Weight":   "5", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
-        self.personal_equipment_list.append(entry_dict)
-        entry_dict: dict = {"Item": "Portable Fire Extiguisher",               "Cost": "150",  "GE": "3",   "Weight":  "20", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": "Puts out fire on a 1-2 on 1d6"}
         self.personal_equipment_list.append(entry_dict)
         entry_dict: dict = {"Item": "Portable Searchlight",                    "Cost": "100",  "GE": "2",   "Weight":   "4", "To-Hit": "0",   "Damage": "",       "Shots": "0",  "CPS": "0",   "WPS": "0",   "Notes": ""}
         self.personal_equipment_list.append(entry_dict)

@@ -56,7 +56,7 @@ def walkaround_lines(design, keep_blank=False):
 
     # Line 2: passengers (rare) and tires
     tire_count = _int(d.get('self.var_front_tire_qty')) + _int(d.get('self.var_rear_tire_qty'))
-    lines.append((f'Pass: {pass_count} ' if pass_count > 0 else '') + f'Tire Count: {tire_count}')
+    lines.append((f'Pass: {pass_count}, ' if pass_count > 0 else '') + f'Tire Count: {tire_count}')
 
     # Lines 3 and 4: body accessories
     spoiler = _accessory_count(d, 'spoiler', 'airdam')
@@ -64,12 +64,12 @@ def walkaround_lines(design, keep_blank=False):
     wheelhub = _accessory_count(d, 'wheelhub')
     wheelguard = _accessory_count(d, 'wheelguard', 'wheel guard')
     spikes = _accessory_count(d, 'bumper spike')
-    line3 = (f'Spoiler/airdam: {spoiler} ' if spoiler else '') + (f'Ramplate: {ramplate} ' if ramplate else '')
-    line4 = (f'Wheelhubs: {wheelhub} ' if wheelhub else '') + (f'Wheel guards: {wheelguard} ' if wheelguard else '') \
-        + (f'Bumper spikes: {spikes} ' if spikes else '')
+    line3 = ', '.join(p for p in (f'Spoiler/airdam: {spoiler}' if spoiler else '', f'Ramplate: {ramplate}' if ramplate else '') if p)
+    line4 = ', '.join(p for p in (f'Wheelhubs: {wheelhub}' if wheelhub else '', f'Wheel guards: {wheelguard}' if wheelguard else '',
+                                  f'Bumper spikes: {spikes}' if spikes else '') if p)
     for line in (line3, line4):
         if line or keep_blank:
-            lines.append(line.rstrip())
+            lines.append(line)
 
     # Weapons: quantity, category, facing
     for g in range(40):
